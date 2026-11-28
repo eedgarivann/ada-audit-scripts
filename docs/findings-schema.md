@@ -1,4 +1,4 @@
-# Findings schema v1 (current: 1.1.0)
+# Findings schema v1 (current: 1.2.0)
 
 `findings.json` is the single machine-readable output of a run. Every tool's raw output is converted into it by `src/findings/adapters.mjs` and `src/findings/model.mjs`. JSON Schema (draft 2020-12): [`schema/findings.schema.json`](../schema/findings.schema.json). Validate with `npx ada-audit validate findings.json`.
 
@@ -29,7 +29,8 @@
 | `kind` | `failure` (WCAG 2.2 A/AA candidate), `best-practice`, `aaa`, `advisory`, `not-tested`, `other-risk`. Only `failure` counts against WCAG AA. |
 | `wcag[]` | `{ sc, name, level, since, url }` (Understanding document) |
 | `severity` | impact on users: `blocker` (cannot complete a journey), `critical`, `serious`, `moderate`, `minor` |
-| `confidence` | `automated-certain` (deterministic rule: axe violation or DOM fact), `needs-review` (heuristic: confirm in DOM + screenshot), `inferred` (static cue or root-cause guess) |
+| `confidence` | `verified` (*1.2.0*: a second method agreed, for example pixels and computed style), `automated-certain` (deterministic rule: axe violation or DOM fact), `needs-review` (heuristic: confirm in DOM + screenshot), `inferred` (static cue or root-cause guess) |
+| `litigationPriority` | *1.2.0, optional.* `high` / `medium` / `low` triage tag for barrier types public guidance and large scans mention most often. Not legal advice. |
 | `corroborated` | found by 2+ independent tools |
 | `priority` | `{ plan, rung, score, quickWin }` (below) |
 | `effort` | `low` (< 1 h; content or a setting), `medium` (hours to a day; template/CSS/JS), `high` (days; rebuild or vendor) |

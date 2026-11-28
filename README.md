@@ -2,11 +2,13 @@
 
 [![CI](https://github.com/eedgarivann/ada-audit-scripts/actions/workflows/ci.yml/badge.svg)](https://github.com/eedgarivann/ada-audit-scripts/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Read-only accessibility audit toolkit for **WCAG 2.2 AA**. One command runs 13 checks (axe-core, real keyboard walks, forms, reflow, motion, a simulated screen reader, reading order and bypass, simulated persona journeys…) in parallel on a shared browser, merges what they find into one deduplicated, prioritized list, and writes a report that tells you **what is wrong, who it hurts, where it is, and exactly how to fix and re-test it**, with code and platform-specific steps.
+Read-only accessibility audit toolkit for **WCAG 2.2 AA**. One command runs the checks (axe-core, keyboard journeys, an accessibility tree, pixel contrast, forms, reflow, motion, a simulated screen reader, reading order and bypass, simulated persona journeys…) in parallel on a shared browser, merges what they find into one deduplicated, prioritized list, and writes a report that tells you **what is wrong, who it hurts, where it is, and exactly how to fix and re-test it**, with code and platform-specific steps.
 
 It is the script layer of the *ADA Compliance Master* audit skill, published so anyone can run and improve it.
 
 > **Not a compliance certification.** Every result is a *candidate* for a human to confirm. Automated checks find only part of the barriers on a site; a clean run does not mean a site "conforms" or is "ADA compliant", and it does not prevent complaints or lawsuits. Nothing here is legal advice.
+
+**What this does not do.** It does not certify a site, rank legal risk, or replace a person using a screen reader. It does not log in, submit forms, or purchase anything. `ax-tree` reads Chromium's accessibility tree; that is not NVDA, JAWS, VoiceOver or TalkBack. `ada-audit sr` drives a real screen reader with a script and still is not a human listener. A report says "no failures were found in [scope] on [date] by [methods]" at most.
 
 ## Quick start
 Node 20.11 or newer.
@@ -23,9 +25,9 @@ npx ada-audit https://example.org/ https://example.org/about https://example.org
 **Without cloning** (installs this tagged release from GitHub; the package is not on the npm registry):
 ```sh
 npx -y playwright@1.65.1 install chromium       # once; same Playwright version the tools pin
-npx -y github:eedgarivann/ada-audit-scripts#v4.4.1 https://example.org/ https://example.org/contact --format json,md,html,pdf
+npx -y github:eedgarivann/ada-audit-scripts#v4.5.0 https://example.org/ https://example.org/contact --format json,md,html,pdf
 ```
-Pin the tag (`#v4.4.1`) so audits are reproducible.
+Pin the tag (`#v4.5.0`) so audits are reproducible.
 
 Hand over `audit-output/report.pdf` (or open `report.html` / `report.md`). See a full [sample report](docs/sample-report/report.pdf) ([HTML](docs/sample-report/report.html), [Markdown](docs/sample-report/report.md), [JSON](docs/sample-report/findings.json)) made from the fictional checkout fixture.
 
@@ -53,7 +55,7 @@ ada-audit validate <findings.json>      check a findings file against schema v1
 ada-audit sr --url <url> [--journey f]  REAL NVDA/VoiceOver transcript (Windows/macOS or the GitHub workflow)
 ada-audit tools | rules [--json]        list tools / the rule catalog
 ```
-Key options: `--urls file|a,b`, `-c config.json`, `-o dir`, `--journey "Name=url,url"` (repeat), `--journeys --goal buy|checkout|contact|donate|book --target "text"`, `--widths 390,1440`, `--tools` / `--skip`, `--platform wordpress|shopify|webflow|framer|squarespace|wix|react`, `--format json,md,html,pdf,sarif,csv` (default `json,md,html,pdf`), `--paper a4|letter`, `--concurrency n`, `--timeout ms`, `--job-timeout ms`, `--retries n`, `--fail-on serious` (CI gate). All options, the config file and exit codes: [docs/configuration.md](docs/configuration.md).
+Key options: `--urls file|a,b`, `-c config.json`, `-o dir`, `--journey "Name=url,url"` (repeat), `--journeys --goal buy|checkout|contact|donate|book --target "text"`, `--widths 390,1440`, `--tools` / `--skip`, `--platform wordpress|shopify|webflow|framer|squarespace|wix|react`, `--format json,md,html,pdf,sarif,csv` (default `json,md,html,pdf`), `--paper a4|letter`, `--concurrency n`, `--timeout ms`, `--job-timeout ms`, `--retries n`, `--resume` (continue a folder from `run-state.json`), `--chunk n` (write each chunk of jobs), `--fail-on serious` (CI gate). All options, the config file and exit codes: [docs/configuration.md](docs/configuration.md).
 
 Use it in CI to stop regressions on a staging build:
 ```sh
@@ -61,7 +63,7 @@ npx ada-audit -c ada-audit.config.json --format json,sarif --fail-on serious   #
 ```
 
 ## The tools
-`inventory`, `axe`, `tab-walk`, `forms`, `reflow`, `motion`, `sr-transcript`, `context-change`, `bypass-order`, `sample-compare` run by default; `journeys` (`--journeys`), `focus-state` (`--focus-selector`) and `menu-modal` (`--trigger`) on request. What each checks and how to run it on its own (the v4 commands such as `node axe-scan.mjs` still work unchanged): [docs/tools.md](docs/tools.md).
+`inventory`, `axe`, `tab-walk`, `keyboard-journey`, `ax-tree`, `contrast-pixels`, `forms`, `reflow`, `motion`, `sr-transcript`, `context-change`, `bypass-order`, `sample-compare` run by default; `journeys` (`--journeys`), `focus-state` (`--focus-selector`) and `menu-modal` (`--trigger`) on request. What each checks and how to run it on its own (the v4 commands such as `node axe-scan.mjs` still work unchanged): [docs/tools.md](docs/tools.md). Which success criteria have a scripted check: [docs/coverage.md](docs/coverage.md).
 
 **Real screen readers (4.3.0).** `ada-audit sr` drives real NVDA (Windows) or VoiceOver (macOS) with [Guidepup](https://www.guidepup.dev/) through headings, landmarks, form fields, buttons, links, graphics and Tab, records every spoken phrase, and turns problems into findings with method `real-screen-reader` (separate from the simulated `sr-transcript`). The *Real screen readers* GitHub workflow (`.github/workflows/screen-readers.yml`) runs both on GitHub-hosted Windows and macOS runners and merges the transcripts into one report. How to run it and what it can't do: [docs/real-screen-reader.md](docs/real-screen-reader.md).
 
@@ -76,10 +78,13 @@ Measured on the offline fixture suite (same 32 checks, same machine, 8 vCPU, 15 
 
 ## Development
 ```sh
-npm run check          # eslint + prettier + unit tests (fast, no browser)
+npm run check          # eslint + prettier + banned-phrase lint + unit tests (fast, no browser)
 npm test               # unit + end-to-end: serves test/fixtures on 127.0.0.1, runs every tool and the CLI
+npm run bench          # offline recall / false-positive score; add -- --gate to compare with bench/baseline.json
 npm run sample-report  # regenerate docs/sample-report from test/data (no network)
 ```
+
+Interrupted runs can continue: `npx ada-audit --resume --out ./audit-output` skips units already marked complete in `run-state.json` (same tool version and input hash). Pages open with a settle detector (DOM quiet, short network cap) instead of a second full-length load. Each finding has a method and a confidence (`verified` when a second method agreed, otherwise `automated-certain`, `needs-review` or `inferred`).
 `test/fixtures/` holds fictional pages with planted barriers and fixed twins; the end-to-end suite checks that planted defects are found and the clean twins stay clean. Architecture, pipeline and how to add a rule: [docs/architecture.md](docs/architecture.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Limits

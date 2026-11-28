@@ -567,6 +567,132 @@ def('journeys', [
 ]);
 
 // axe-core rule id -> concept. Anything not listed maps to 'axe-other' (help URL from axe).
+def('inventory', [
+  ['NO-TITLE', 'page-title', ['2.4.2'], 'failure', C, 'serious', { title: 'Page has no title', group: 'page-title:2.4.2:failure' }],
+  ['GENERIC-TITLE', 'page-title', ['2.4.2'], 'failure', N, 'minor', { title: 'Generic page title', group: 'page-title:2.4.2:failure' }],
+  [
+    'NO-HEADINGS',
+    'headings-labels',
+    ['2.4.6', '1.3.1'],
+    'failure',
+    N,
+    'moderate',
+    { title: 'Page has no headings to describe the content', group: 'no-headings' },
+  ],
+]);
+def('context-change', [
+  [
+    'ONFOCUS-BLUR',
+    'context-change',
+    ['3.2.1', '2.1.1', '2.4.7'],
+    'failure',
+    C,
+    'serious',
+    { title: 'Focus handler blurs the control (F55)', group: 'focus-management:2.4.7:failure' },
+  ],
+]);
+def('sample-compare', [
+  [
+    'SAMPLE-TOO-SMALL',
+    'sampling',
+    ['2.4.2', '3.2.3', '3.2.4', '3.2.6'],
+    'not-tested',
+    C,
+    'minor',
+    { title: 'Fewer than 3 pages: titles and consistency were not fully tested' },
+  ],
+]);
+def('keyboard-journey', [
+  [
+    'KEYBOARD-TRAP',
+    'keyboard-trap',
+    ['2.1.2'],
+    'failure',
+    N,
+    'critical',
+    { title: 'Keyboard focus cannot leave a control', group: 'keyboard-trap:2.1.2:failure' },
+  ],
+  [
+    'FOCUS-NOT-VISIBLE',
+    'focus-visible',
+    ['2.4.7'],
+    'failure',
+    N,
+    'serious',
+    { title: 'No visible focus indicator', group: 'focus-visible:2.4.7:failure' },
+  ],
+  [
+    'FOCUS-OBSCURED',
+    'focus-obscured',
+    ['2.4.11'],
+    'failure',
+    N,
+    'serious',
+    { title: 'Focused item is covered', group: 'focus-obscured:2.4.11:failure' },
+  ],
+  ['FOCUS-LOST-ON-RESIZE', 'focus-management', ['2.4.3'], 'failure', N, 'serious', { title: 'Resize destroys the focused control' }],
+  ['KEY-INERT', 'keyboard-access', ['2.1.1'], 'failure', N, 'serious', { title: 'Control does not respond to its keyboard key' }],
+  [
+    'FOCUS-SCROLL',
+    'context-change',
+    ['3.2.1'],
+    'failure',
+    I,
+    'moderate',
+    { title: 'Focus scrolls the page while the control was already in view' },
+  ],
+]);
+def('ax-tree', [
+  ['NAME-NOT-LABEL', 'label-in-name', ['2.5.3'], 'failure', N, 'serious', { title: 'Accessible name does not contain the visible label' }],
+  [
+    'UNNAMED-AX',
+    'accessible-name',
+    ['4.1.2'],
+    'failure',
+    N,
+    'serious',
+    { title: 'Control has no accessible name', group: 'unnamed-control' },
+  ],
+  [
+    'ARIA-HIDDEN-FOCUSABLE',
+    'name-role-value',
+    ['4.1.2'],
+    'failure',
+    N,
+    'serious',
+    { title: 'aria-hidden element is exposed in the accessibility tree' },
+  ],
+  [
+    'AX-LEVEL-MISMATCH',
+    'headings-labels',
+    ['1.3.1'],
+    'failure',
+    N,
+    'moderate',
+    { title: 'Heading level in the accessibility tree does not match aria-level' },
+  ],
+]);
+def('contrast-pixels', [
+  [
+    'TEXT-CONTRAST-MEDIAN',
+    'contrast',
+    ['1.4.3'],
+    'failure',
+    N,
+    'serious',
+    { title: 'Text contrast fails against the rendered background', group: 'contrast:1.4.3:failure' },
+  ],
+  [
+    'NONTEXT-CONTRAST',
+    'non-text-contrast',
+    ['1.4.11'],
+    'failure',
+    N,
+    'serious',
+    { title: 'User-interface component contrast is below 3:1' },
+  ],
+]);
+
 export const AXE_CONCEPT = {
   'color-contrast': 'contrast',
   'color-contrast-enhanced': 'contrast',

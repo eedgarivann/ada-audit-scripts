@@ -89,7 +89,10 @@ for (const url of urls) {
   } catch (e) {
     out.push('CDP listener scan unavailable: ' + e.message.split('\n')[0]);
   }
-  stat.onfocus.forEach((x) => flags.push(`ONFOCUS-HANDLER\t${x}`));
+  stat.onfocus.forEach((x) => {
+    if (/blur\s*\(/.test(x)) flags.push(`ONFOCUS-BLUR\t${x}\t(F55: 3.2.1, 2.1.1, 2.4.7) method=dom-handler confidence=verified`);
+    else flags.push(`ONFOCUS-HANDLER\t${x}`);
+  });
   stat.onchange.forEach((x) => flags.push(`ONCHANGE-NAV?\t${x}\t(3.2.2 candidate; confirm below)`));
   [...new Set(stat.mouse)].forEach((x) => flags.push(`MOUSE-ONLY\t${x}\t(2.1.1/4.1.2 candidate: not keyboard reachable)`));
   stat.timers.forEach((x) => flags.push(`TIMEOUT-SCRIPT?\t${x}\t(2.2.1 candidate: check warning + extend)`));

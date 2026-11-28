@@ -1,0 +1,201 @@
+{
+  "version": "4.5.0",
+  "measuredAt": "2026-11-28T22:07:03.335Z",
+  "tools": [
+    "inventory",
+    "axe",
+    "context-change",
+    "sample-compare",
+    "tab-walk",
+    "bypass-order",
+    "keyboard-journey",
+    "ax-tree",
+    "contrast-pixels"
+  ],
+  "gate": {
+    "maxRecallDrop": 0.02,
+    "maxFpIncrease": 0.01
+  },
+  "dev": {
+    "cases": 17,
+    "scHits": 13,
+    "scExpected": 13,
+    "scRecall": 1,
+    "perSc": {
+      "1.4.3": {
+        "expect": 2,
+        "hit": 2,
+        "recall": 1
+      },
+      "1.4.11": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "2.1.2": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "2.4.2": {
+        "expect": 2,
+        "hit": 2,
+        "recall": 1
+      },
+      "2.4.3": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "2.4.6": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "2.4.7": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "2.4.11": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "2.5.3": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "3.2.1": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "3.2.4": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      }
+    },
+    "misses": [],
+    "goodPages": 5,
+    "falsePositiveFindings": 0,
+    "falsePositivePages": 0,
+    "falsePositiveRate": 0
+  },
+  "heldOut": {
+    "cases": 4,
+    "scHits": 3,
+    "scExpected": 3,
+    "scRecall": 1,
+    "perSc": {
+      "1.4.3": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "2.5.3": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "3.2.1": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      }
+    },
+    "misses": [],
+    "goodPages": 1,
+    "falsePositiveFindings": 0,
+    "falsePositivePages": 0,
+    "falsePositiveRate": 0
+  },
+  "all": {
+    "scRecall": 1,
+    "scHits": 16,
+    "scExpected": 16,
+    "falsePositiveRate": 0,
+    "falsePositivePages": 0,
+    "goodPages": 6,
+    "perSc": {
+      "1.4.3": {
+        "expect": 3,
+        "hit": 3,
+        "recall": 1
+      },
+      "1.4.11": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "2.1.2": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "2.4.2": {
+        "expect": 2,
+        "hit": 2,
+        "recall": 1
+      },
+      "2.4.3": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "2.4.6": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "2.4.7": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "2.4.11": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      },
+      "2.5.3": {
+        "expect": 2,
+        "hit": 2,
+        "recall": 1
+      },
+      "3.2.1": {
+        "expect": 2,
+        "hit": 2,
+        "recall": 1
+      },
+      "3.2.4": {
+        "expect": 1,
+        "hit": 1,
+        "recall": 1
+      }
+    }
+  },
+  "historicalBadHome": {
+    "date": "2026-11-15",
+    "source": "W3C BAD before/home answer key, final report with manual steps 13/18, scripts-only 8/18, axe-only 5/18, after-page false positives 0. Not re-measured against the live W3C pages in 4.5.0.",
+    "finalReport": {
+      "hits": 13,
+      "of": 18,
+      "recall": 0.722
+    },
+    "scriptsOnly": {
+      "hits": 8,
+      "of": 18,
+      "recall": 0.444
+    },
+    "axeOnly": {
+      "hits": 5,
+      "of": 18,
+      "recall": 0.278
+    },
+    "afterPageFalsePositives": 0
+  },
+  "offlineNote": "Phase 1 corpus (planted fixtures, dev + held-out). v4.4.1 on the same pages, one mixed sample, no keyboard-journey/ax-tree/contrast-pixels: 11/16 SC recall (0.688), 0 false-positive pages. See bench/before-v4.4.1.json. 3.2.4 is scored on a two-page group because the checker only compares components that repeat inside one sample."
+}

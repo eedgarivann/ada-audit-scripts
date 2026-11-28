@@ -1,5 +1,22 @@
 # Changelog
 
+## 4.5.0 — 2026-11-28
+
+### Added
+- Offline benchmark (`npm run bench`) scores recall and false positives per success criterion on planted fixtures, with a dev / held-out split. CI fails if recall drops more than 2 points or the false-positive rate rises more than 1 point against `bench/baseline.json`. The 11-15 W3C BAD home figures (final report 13/18, scripts 8/18, axe 5/18) stay in that file as history. `bench/before-v4.4.1.json` is the v4.4.1 measurement on the new corpus.
+- Resumable runs: `run-state.json`, `--resume`, `--chunk`, a heartbeat, per-chunk result files, and a browser restart after `ECONNREFUSED`. Reports say how many units finished.
+- Settle loading: `domcontentloaded`, a short network-quiet cap, a DOM-mutation quiet window, and one retry with `load`. Per-engine navigation budgets (Chromium 45s, Firefox 60s, WebKit 45s) unless `--timeout` is set. Direct `node <tool>.mjs` calls keep the previous networkidle path.
+- `keyboard-journey`: Tab, Shift+Tab, Enter, Space, Esc and arrows; a per-stop focus and scroll log; pixel focus-visible (2.4.7) and focus-not-obscured (2.4.11); trap probe (2.1.2); resize while a control is focused. Submit controls are never activated.
+- `ax-tree`: Chromium `Accessibility.getFullAXTree` (not a screen reader), including visible label vs accessible name (2.5.3). Form output uses this tree instead of `ariaSnapshot`.
+- `contrast-pixels`: text contrast from rendered pixels (gradients and photos) and non-text contrast (1.4.11).
+- Single-page title and "no headings" cues (2.4.2, 2.4.6), and an explicit F55 `onfocus` blur flag (3.2.1). Samples under 3 pages record 2.4.2 / 3.2.3 / 3.2.4 / 3.2.6 as not tested.
+- Evidence record (`record/test-log.jsonl`, `scope.json`, `statement-draft.md`, `manifest.sha256`).
+- Findings schema **1.2.0** (additive): confidence `verified`, optional `litigationPriority`. Reports add a "Most-cited barriers" section. `docs/coverage.md` lists scripted checks per SC.
+- Dependabot (npm and GitHub Actions), a banned-phrase lint, and a report-only `npm audit` in CI.
+
+### Changed
+- `SECURITY.md` supported-version line no longer pins 4.2.x.
+
 ## 4.4.1 — 2026-11-16
 
 ### Fixed

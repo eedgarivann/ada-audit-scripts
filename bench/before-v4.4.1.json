@@ -1,0 +1,226 @@
+{
+  "measuredAt": "2026-11-28T21:52:05.752Z",
+  "toolVersion": "4.4.1",
+  "adaExit": 0,
+  "tools": ["inventory", "axe", "context-change", "sample-compare", "tab-walk", "bypass-order"],
+  "out": "/tmp/ada-bench-before",
+  "score": {
+    "corpus": "phase1-offline",
+    "dev": {
+      "cases": 17,
+      "scHits": 8,
+      "scExpected": 13,
+      "scRecall": 0.615,
+      "perSc": {
+        "1.4.3": {
+          "expect": 2,
+          "hit": 1,
+          "recall": 0.5
+        },
+        "1.4.11": {
+          "expect": 1,
+          "hit": 0,
+          "recall": 0
+        },
+        "2.1.2": {
+          "expect": 1,
+          "hit": 0,
+          "recall": 0
+        },
+        "2.4.2": {
+          "expect": 2,
+          "hit": 2,
+          "recall": 1
+        },
+        "2.4.3": {
+          "expect": 1,
+          "hit": 0,
+          "recall": 0
+        },
+        "2.4.6": {
+          "expect": 1,
+          "hit": 1,
+          "recall": 1
+        },
+        "2.4.7": {
+          "expect": 1,
+          "hit": 1,
+          "recall": 1
+        },
+        "2.4.11": {
+          "expect": 1,
+          "hit": 1,
+          "recall": 1
+        },
+        "2.5.3": {
+          "expect": 1,
+          "hit": 1,
+          "recall": 1
+        },
+        "3.2.1": {
+          "expect": 1,
+          "hit": 1,
+          "recall": 1
+        },
+        "3.2.4": {
+          "expect": 1,
+          "hit": 0,
+          "recall": 0
+        }
+      },
+      "misses": [
+        {
+          "id": "contrast-gradient",
+          "sc": "1.4.3",
+          "path": "phase1/contrast-gradient.html"
+        },
+        {
+          "id": "nontext",
+          "sc": "1.4.11",
+          "path": "phase1/nontext-bad.html"
+        },
+        {
+          "id": "trap",
+          "sc": "2.1.2",
+          "path": "phase1/trap.html"
+        },
+        {
+          "id": "resize",
+          "sc": "2.4.3",
+          "path": "phase1/resize-bad.html"
+        },
+        {
+          "id": "consistent-id",
+          "sc": "3.2.4",
+          "path": "phase1/id-a.html"
+        }
+      ],
+      "goodPages": 5,
+      "falsePositiveFindings": 0,
+      "falsePositivePages": 0,
+      "falsePositiveRate": 0
+    },
+    "heldOut": {
+      "cases": 4,
+      "scHits": 3,
+      "scExpected": 3,
+      "scRecall": 1,
+      "perSc": {
+        "1.4.3": {
+          "expect": 1,
+          "hit": 1,
+          "recall": 1
+        },
+        "2.5.3": {
+          "expect": 1,
+          "hit": 1,
+          "recall": 1
+        },
+        "3.2.1": {
+          "expect": 1,
+          "hit": 1,
+          "recall": 1
+        }
+      },
+      "misses": [],
+      "goodPages": 1,
+      "falsePositiveFindings": 0,
+      "falsePositivePages": 0,
+      "falsePositiveRate": 0
+    },
+    "all": {
+      "cases": 21,
+      "scHits": 11,
+      "scExpected": 16,
+      "scRecall": 0.688,
+      "perSc": {
+        "1.4.3": {
+          "expect": 3,
+          "hit": 2,
+          "recall": 0.667
+        },
+        "1.4.11": {
+          "expect": 1,
+          "hit": 0,
+          "recall": 0
+        },
+        "2.1.2": {
+          "expect": 1,
+          "hit": 0,
+          "recall": 0
+        },
+        "2.4.2": {
+          "expect": 2,
+          "hit": 2,
+          "recall": 1
+        },
+        "2.4.3": {
+          "expect": 1,
+          "hit": 0,
+          "recall": 0
+        },
+        "2.4.6": {
+          "expect": 1,
+          "hit": 1,
+          "recall": 1
+        },
+        "2.4.7": {
+          "expect": 1,
+          "hit": 1,
+          "recall": 1
+        },
+        "2.4.11": {
+          "expect": 1,
+          "hit": 1,
+          "recall": 1
+        },
+        "2.5.3": {
+          "expect": 2,
+          "hit": 2,
+          "recall": 1
+        },
+        "3.2.1": {
+          "expect": 2,
+          "hit": 2,
+          "recall": 1
+        },
+        "3.2.4": {
+          "expect": 1,
+          "hit": 0,
+          "recall": 0
+        }
+      },
+      "misses": [
+        {
+          "id": "contrast-gradient",
+          "sc": "1.4.3",
+          "path": "phase1/contrast-gradient.html"
+        },
+        {
+          "id": "nontext",
+          "sc": "1.4.11",
+          "path": "phase1/nontext-bad.html"
+        },
+        {
+          "id": "trap",
+          "sc": "2.1.2",
+          "path": "phase1/trap.html"
+        },
+        {
+          "id": "resize",
+          "sc": "2.4.3",
+          "path": "phase1/resize-bad.html"
+        },
+        {
+          "id": "consistent-id",
+          "sc": "3.2.4",
+          "path": "phase1/id-a.html"
+        }
+      ],
+      "goodPages": 6,
+      "falsePositiveFindings": 0,
+      "falsePositivePages": 0,
+      "falsePositiveRate": 0
+    }
+  }
+}

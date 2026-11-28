@@ -35,7 +35,16 @@
         "widths": { "type": "array", "items": { "type": "integer" } },
         "versions": { "type": "object", "additionalProperties": { "type": ["string", "null"] } },
         "readOnly": { "type": "boolean" },
-        "platform": { "type": ["string", "null"] }
+        "platform": { "type": ["string", "null"] },
+        "engines": { "type": "array", "items": { "type": "string" } },
+        "incomplete": {
+          "type": "object",
+          "properties": {
+            "completed": { "type": "integer" },
+            "total": { "type": "integer" },
+            "banner": { "type": "string" }
+          }
+        }
       }
     },
     "criticalJourneys": {
@@ -197,7 +206,8 @@
           }
         },
         "severity": { "$ref": "#/$defs/severity" },
-        "confidence": { "enum": ["automated-certain", "needs-review", "inferred"] },
+        "confidence": { "enum": ["verified", "automated-certain", "needs-review", "inferred"] },
+        "litigationPriority": { "enum": ["high", "medium", "low"] },
         "corroborated": { "type": "boolean" },
         "priority": {
           "type": "object",

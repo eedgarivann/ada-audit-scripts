@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Notice – Riverbend Supply</title>
+<style>:focus-visible{outline:3px solid #1a5fb4}body{color:#1a1a1a;font:16px/1.5 system-ui,sans-serif}</style></head>
+<body>
+<a href="help.html">Help</a>
+<div role="dialog" aria-modal="true" aria-label="Notice">
+  <button type="button" id="a">One</button>
+  <button type="button" id="b">Two</button>
+</div>
+<script>
+document.querySelector('[role=dialog]').addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab') return;
+  const f = document.activeElement;
+  if (!e.shiftKey && f.id === 'b') { e.preventDefault(); document.getElementById('a').focus(); }
+  else if (e.shiftKey && f.id === 'a') { e.preventDefault(); document.getElementById('b').focus(); }
+});
+</script>
+</body>
+</html>

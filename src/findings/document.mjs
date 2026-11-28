@@ -105,6 +105,17 @@ export function buildDocument(dir, opts = {}) {
       ...new Set(realSr.map((r) => `${r.screenReader}${r.screenReaderVersion ? ' ' + r.screenReaderVersion : ''} + ${r.browser}`)),
     ].join('; ');
   }
+  if (run.pages.length > 0 && run.pages.length < 3 && !raws.some((r) => r.ruleId === 'sample-compare/sample-too-small'))
+    raws.push({
+      tool: 'sample-compare',
+      ruleId: 'sample-compare/sample-too-small',
+      url: run.pages[0],
+      width: null,
+      target: null,
+      detail: `SAMPLE-TOO-SMALL\t${run.pages.length} page(s): 2.4.2 uniqueness, 3.2.3, 3.2.4 and 3.2.6 need at least 3 pages (not tested)`,
+      file: 'run',
+      toolConfidence: 'high',
+    });
   const { findings, suppressed, errors } = buildFindings(raws, { journeys: opts.journeys, versions: run.versions });
   const doc = {
     $schema: 'https://raw.githubusercontent.com/eedgarivann/ada-audit-scripts/main/schema/findings.schema.json',

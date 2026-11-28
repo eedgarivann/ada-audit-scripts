@@ -151,6 +151,12 @@ page.on('response', (r) => {
 page.on('requestfailed', (r) => {
   if (r.resourceType() === 'image') broken.set(r.url(), 'failed ' + (r.failure()?.errorText || ''));
 });
+function titleFlags(title, url) {
+  const t = String(title || '').trim();
+  if (!t) return [`NO-TITLE\t${url} (2.4.2)`];
+  if (/^(untitled|home|page|document|index|new page|welcome)$/i.test(t)) return [`GENERIC-TITLE\t"${t}" ${url} (2.4.2)`];
+  return [];
+}
 for (const url of urls) {
   broken.clear();
   await open(page, url);
@@ -204,8 +210,10 @@ for (const url of urls) {
   const lines = [
     header('inventory', url),
     `title: ${d.title}`,
+    ...titleFlags(d.title, url),
     `lang: ${d.lang} xml:lang: ${d.xmlLang}${!d.lang ? '  NO-LANG (3.1.1 candidate)' : ''}`,
     `headings (${d.headings.length}): ${d.headings.length ? '' : 'NONE'}`,
+    ...(d.headings.length ? [] : ['NO-HEADINGS\tno h1-h6 and no role=heading (2.4.6: nothing describes the sections; 1.3.1)']),
     ...d.headings.map((h) => '  ' + h),
     `landmarks: ${d.landmarks.join(', ') || 'NONE'}`,
     `skip links: ${d.skip.join(' | ') || 'none found'}`,

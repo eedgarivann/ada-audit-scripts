@@ -1,0 +1,56 @@
+{
+  "name": "phase1-offline",
+  "note": "Local fixtures only. Dev cases may be tuned. Held-out cases are scored and gated and must not be used to adjust thresholds. ACT-Rules ids below are the public rule this case is patterned on; these files are not copies of the W3C ACT test suite. Confirm https://www.w3.org/WAI/standards-guidelines/act/rules/ before treating any case as an official ACT testcase. The W3C BAD 18-criterion home key stays in bench/bad-home-answer-key.json (historical 11-15 score, live pages).",
+  "tools": [
+    "inventory",
+    "axe",
+    "context-change",
+    "sample-compare",
+    "tab-walk",
+    "bypass-order",
+    "keyboard-journey",
+    "ax-tree",
+    "contrast-pixels"
+  ],
+  "groups": [
+    {
+      "id": "consistent-names",
+      "paths": ["phase1/id-a.html", "phase1/id-b.html"],
+      "tools": ["sample-compare"],
+      "note": "3.2.4 compares components that repeat inside one sample. A mixed corpus hides that, so this pair is scored on its own."
+    }
+  ],
+  "actRules": {
+    "2.5.3": "https://www.w3.org/WAI/standards-guidelines/act/rules/2ee8b8/ is a different rule (button has accessible name). Label in Name is discussed with WCAG 2.5.3; these fixtures follow the SC, not a vendored ACT zip.",
+    "dataset": "No ACT testcase zip is vendored. Cases are synthetic and labeled. A future run can point at the ACT Rules Community testcase export once its URL is confirmed."
+  },
+  "cases": [
+    { "id": "f55", "path": "phase1/f55-bad.html", "expect": ["3.2.1"], "split": "dev", "note": "F55 onfocus blur" },
+    { "id": "no-headings", "path": "phase1/no-headings.html", "expect": ["2.4.6"], "split": "dev" },
+    { "id": "generic-title", "path": "phase1/generic-title.html", "expect": ["2.4.2"], "split": "dev" },
+    { "id": "name-label", "path": "phase1/name-label-bad.html", "expect": ["2.5.3"], "split": "dev" },
+    { "id": "contrast-solid", "path": "phase1/contrast-bad.html", "expect": ["1.4.3"], "split": "dev" },
+    { "id": "contrast-gradient", "path": "phase1/contrast-gradient.html", "expect": ["1.4.3"], "split": "dev" },
+    { "id": "nontext", "path": "phase1/nontext-bad.html", "expect": ["1.4.11"], "split": "dev" },
+    { "id": "focus-hidden", "path": "phase1/focus-hidden.html", "expect": ["2.4.7", "2.4.11"], "split": "dev" },
+    { "id": "trap", "path": "phase1/trap.html", "expect": ["2.1.2"], "split": "dev" },
+    { "id": "resize", "path": "phase1/resize-bad.html", "expect": ["2.4.3"], "split": "dev" },
+    { "id": "consistent-id", "path": "phase1/id-a.html", "expect": ["2.4.2", "3.2.4"], "split": "dev" },
+    {
+      "id": "consistent-id-b",
+      "path": "phase1/id-b.html",
+      "expect": [],
+      "split": "dev",
+      "note": "Second page for 3.2.4 and 2.4.2. Not scored on its own."
+    },
+    { "id": "f55-good", "path": "phase1/f55-good.html", "passed": true, "split": "dev" },
+    { "id": "name-label-good", "path": "phase1/name-label-good.html", "passed": true, "split": "dev" },
+    { "id": "contrast-good", "path": "phase1/contrast-good.html", "passed": true, "split": "dev" },
+    { "id": "focus-good", "path": "phase1/focus-good.html", "passed": true, "split": "dev" },
+    { "id": "plain-good", "path": "phase1/plain-good.html", "passed": true, "split": "dev" },
+    { "id": "heldout-blur", "path": "phase1/heldout-blur.html", "expect": ["3.2.1"], "split": "held-out" },
+    { "id": "heldout-label", "path": "phase1/heldout-label.html", "expect": ["2.5.3"], "split": "held-out" },
+    { "id": "heldout-contrast", "path": "phase1/heldout-contrast.html", "expect": ["1.4.3"], "split": "held-out" },
+    { "id": "heldout-good", "path": "phase1/heldout-good.html", "passed": true, "split": "held-out" }
+  ]
+}

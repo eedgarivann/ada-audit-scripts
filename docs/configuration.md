@@ -17,6 +17,8 @@ Everything can be set by flags; a JSON config file (`-c ada-audit.config.json`) 
 | `concurrency` | `--concurrency` | half the CPU cores (1–6) | parallel tool jobs on one shared browser |
 | `timeouts.navigation`, `timeouts.job` | `--timeout`, `--job-timeout` | 90 000, 600 000 ms | |
 | `retries` | `--retries` | 2 | navigation retries; crashed jobs retry once |
+| `resume` | `--resume` | off | skip units already complete in `run-state.json` for this tool version |
+| `chunk` | `--chunk` | 8 | write `chunks/chunk-NNN.json` after every N jobs; `0` runs as one chunk |
 | `failOn` | `--fail-on` | — | CI gate: exit 1 on a failure at/above this severity |
 | `channel` | `--channel chrome` | bundled Chromium | |
 | `out` | `-o, --out` | `./audit-output` | |

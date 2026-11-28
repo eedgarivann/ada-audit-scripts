@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Menu – Riverbend Supply</title>
+<style>:focus-visible{outline:3px solid #1a5fb4}body{color:#1a1a1a;font:16px/1.5 system-ui,sans-serif}</style></head>
+<body>
+<main>
+  <h1>Menu</h1>
+  <button type="button" id="m">Open menu</button>
+</main>
+<script>
+addEventListener('resize', () => {
+  const b = document.getElementById('m');
+  if (!b || document.activeElement !== b) return;
+  const n = b.cloneNode(true);
+  n.id = 'm';
+  b.replaceWith(n);
+});
+</script>
+</body>
+</html>

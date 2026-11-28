@@ -4,13 +4,15 @@ import crypto from 'node:crypto';
 import { RULES, AXE_CONCEPT, AXE_GROUP, AXE_IMPACT, groupOf } from './rules.mjs';
 import { REMEDIES } from './remediation.mjs';
 import { scRef } from './wcag.mjs';
+import { litigationPriority } from './priority.mjs';
 
-export const SCHEMA_VERSION = '1.1.0';
+export const SCHEMA_VERSION = '1.2.0';
 export const SEVERITIES = ['blocker', 'critical', 'serious', 'moderate', 'minor'];
-export const CONFIDENCES = ['automated-certain', 'needs-review', 'inferred'];
+// Lower index wins when two tools disagree. `verified` means a second method agreed.
+export const CONFIDENCES = ['verified', 'automated-certain', 'needs-review', 'inferred'];
 export const PLANS = ['fix-now', 'fix-next', 'monitor'];
 const SEV_W = { blocker: 100, critical: 60, serious: 30, moderate: 10, minor: 3 };
-const CONF_W = { 'automated-certain': 1, 'needs-review': 0.7, inferred: 0.4 };
+const CONF_W = { verified: 1, 'automated-certain': 1, 'needs-review': 0.7, inferred: 0.4 };
 const EFFORT_COST = { low: 1, medium: 3, high: 8 };
 const KIND_ORDER = ['failure', 'not-tested', 'best-practice', 'aaa', 'advisory', 'other-risk'];
 const ruleById = new Map(RULES.map((r) => [r.id, r]));
@@ -42,6 +44,9 @@ const HOW_FOUND = {
   'context-change': () => 'Keyboard/DOM test (scripted, navigations aborted)',
   'sample-compare': () => 'Cross-page comparison (scripted)',
   'bypass-order': () => 'Keyboard + layout test (scripted)',
+  'keyboard-journey': () => 'Keyboard journey (Tab, Shift+Tab, Enter, Space, Esc, arrows; scripted, not a user test)',
+  'ax-tree': () => 'Accessibility tree (Chromium CDP Accessibility.getFullAXTree; not a screen reader)',
+  'contrast-pixels': () => 'Pixel-sampled contrast against the rendered background (scripted)',
   'real-sr': (v, srs = []) =>
     `Real screen reader (${srs.length ? srs.join('; ') : 'NVDA/VoiceOver'}) driven by Guidepup${v.guidepup ? ' ' + v.guidepup : ''}; scripted navigation, not a human listener`,
 };
@@ -103,7 +108,8 @@ export function buildFindings(raws, ctx = {}) {
       continue;
     }
     let confidence = rule.confidence;
-    if (raw.toolConfidence === 'low' && confidence === 'needs-review') confidence = 'inferred';
+    if (raw.toolConfidence === 'verified') confidence = 'verified';
+    else if (raw.toolConfidence === 'low' && confidence === 'needs-review') confidence = 'inferred';
     let severity = rule.severity;
     if (raw.toolConfidence === 'low' && rule.kind === 'failure') severity = sevStep(severity, +1);
     // A simulated persona that got stuck or gave up because of this barrier: it blocks the journey.
@@ -236,6 +242,7 @@ export function buildFindings(raws, ctx = {}) {
       impact: { who: remedy.who, personas: [...g.personas].sort(), simulatedOutcomes: [...g.outcomes].sort() },
       howFound,
       methods,
+      litigationPriority: litigationPriority(g.concept),
       rules: rules.map((r) => r.id).sort(),
       tools: [...g.tools].sort(),
       locations,
@@ -301,7 +308,7 @@ export function summarize(findings, suppressed = []) {
   return {
     total: findings.length,
     failures: count(fail),
-    failuresConfirmedByRules: count((f) => fail(f) && f.confidence === 'automated-certain'),
+    failuresConfirmedByRules: count((f) => fail(f) && (f.confidence === 'automated-certain' || f.confidence === 'verified')),
     byKind: Object.fromEntries(KIND_ORDER.map((k) => [k, count((f) => f.kind === k)])),
     bySeverity: by('severity', SEVERITIES, fail),
     byConfidence: by('confidence', CONFIDENCES, fail),

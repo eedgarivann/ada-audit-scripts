@@ -1,7 +1,7 @@
 // Accessible HTML report (no JavaScript): lang, skip link, landmarks, one h1, heading outline, captioned tables
 // with th scope, text labels (never colour alone), visible focus, 4.5:1+ colours, reflows at 320 px, print styles.
 import path from 'node:path';
-import { executiveSummary, keyScreenshot, methodsSentence, notTestedFor, realSrRows, shortUrl } from './guidance.mjs';
+import { citedBarriers, executiveSummary, keyScreenshot, methodsSentence, notTestedFor, realSrRows, shortUrl } from './guidance.mjs';
 import { PLAN_LABEL, CONF_LABEL, KIND_LABEL, PLATFORM_LABEL, rel, platformOrder } from './markdown.mjs';
 
 const e = (s) =>
@@ -89,6 +89,20 @@ export function renderHtml(doc, { outDir = '.', platform = null, maxLocations = 
   if (doc.journeysAssumed)
     H.push('<p class="note">Critical journeys were not named, so every audited page is treated as part of a critical journey.</p>');
   H.push('</section>');
+
+  const cited = citedBarriers(doc);
+  if (cited.length) {
+    H.push('<section aria-labelledby="cited"><h2 id="cited">1a. Most-cited barriers</h2>');
+    H.push(
+      '<p>These are the barrier types public accessibility guidance and large-scale scans mention most often (contrast, text alternatives, labels, keyboard, names). The list is a fix-first aid for this run. It is not legal advice and it does not predict a complaint.</p>',
+    );
+    H.push(
+      '<div class="tbl" tabindex="0" role="region" aria-label="TBL_LABEL"><table><caption>Often-cited barrier types in this run</caption><thead><tr><th scope="col">Barrier</th><th scope="col">WCAG</th><th scope="col">Places</th><th scope="col">How to verify</th></tr></thead><tbody>',
+    );
+    for (const c of cited) H.push(`<tr><td>${e(c.title)}</td><td>${e(c.sc || '—')}</td><td>${c.count}</td><td>${e(c.verify)}</td></tr>`);
+    H.push('</tbody></table></div></section>');
+  }
+  if (doc.run.incomplete?.banner) H.push(`<p class="warn" role="note"><strong>${e(doc.run.incomplete.banner)}</strong></p>`);
 
   H.push('<section aria-labelledby="plan"><h2 id="plan">2. Fix plan</h2>');
   const quick = failures.filter((f) => f.priority.quickWin).slice(0, 8);

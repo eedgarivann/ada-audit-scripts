@@ -25,6 +25,9 @@ jobs:
       - run: npm test
         env:
           CONCURRENCY: 4
+      - name: Dependency audit (report only)
+        continue-on-error: true
+        run: npm audit --omit=dev
       - name: Validate packaged API and CLI
         run: |
           node -e "import('./src/index.mjs').then(m => { if (!m.buildDocument) process.exit(1) })"
@@ -36,3 +39,17 @@ jobs:
           name: audit-fixtures-node-${{ matrix.node }}
           path: audit-output/fixtures/
           retention-days: 7
+  bench:
+    name: Benchmark gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Offline corpus gate (recall drop > 2 points or false-positive rise > 1 point fails)
+        run: npm run bench -- --gate

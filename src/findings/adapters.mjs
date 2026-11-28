@@ -23,7 +23,11 @@ function headerInfo(lines) {
   }
   return info;
 }
-const confOf = (s) => (/\b(high|medium|low)\)/.exec(s) || [])[1];
+const confOf = (s) => {
+  const named = /confidence=(verified|inferred|high|medium|low)\b/.exec(s);
+  if (named) return named[1] === 'inferred' ? 'low' : named[1];
+  return (/\b(high|medium|low)\)/.exec(s) || [])[1];
+};
 const listFiles = (dir, re) =>
   fs.existsSync(dir)
     ? fs
@@ -302,6 +306,23 @@ export const ADAPTERS = {
   'sample-compare'(dir) {
     return listFiles(path.join(dir, 'sample-compare'), /\.txt$/).flatMap((f) =>
       scanLines('sample-compare', f, { target: () => null }).candidates.map((c) => ({ ...c, url: (c.detail.match(URL_RE) || [null])[0] })),
+    );
+  },
+  'keyboard-journey'(dir) {
+    return listFiles(path.join(dir, 'keyboard-journey'), /\.txt$/).flatMap(
+      (f) =>
+        scanLines('keyboard-journey', f, { target: (l) => l.split('\t')[2] || null, section: (_s, l) => l.startsWith('FLAG') || true })
+          .candidates,
+    );
+  },
+  'ax-tree'(dir) {
+    return listFiles(path.join(dir, 'ax-tree'), /\.txt$/).flatMap(
+      (f) => scanLines('ax-tree', f, { target: (l) => l.split('\t')[2] || null }).candidates,
+    );
+  },
+  'contrast-pixels'(dir) {
+    return listFiles(path.join(dir, 'contrast-pixels'), /\.txt$/).flatMap(
+      (f) => scanLines('contrast-pixels', f, { target: (l) => l.split('\t')[2] || null, skip: (l) => l.startsWith('NOTE') }).candidates,
     );
   },
 };

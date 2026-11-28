@@ -1,11 +1,12 @@
 // forms: per field label, placeholder-only, required (and how it is shown), autocomplete purpose (1.3.5), paste blocking (3.3.8),
-// split one-time-code boxes, CAPTCHA (1.1.1/3.3.8), controls outside <form>, onchange navigation (3.2.2), ariaSnapshot.
+// split one-time-code boxes, CAPTCHA (1.1.1/3.3.8), controls outside <form>, onchange navigation (3.2.2), CDP accessibility tree.
 // --try-empty-submit: submits each form EMPTY. POST is blocked by safePage → server-side validation = NOT TESTED.
 // GET/script forms: any navigation is aborted and logged (guardNavigation). Then compares before/after to flag
 // ERROR-COLOUR-ONLY (1.4.1/3.3.1), ERROR-NOT-ANNOUNCED? (4.1.3), ERROR-NOT-ASSOCIATED? (1.3.1 bp), FOCUS-NOT-MOVED (bp), TITLE-UNCHANGED (bp).
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs, readUrls, safePage, open, clickPrep, outDir, slug, sleep, header, guardNavigation, purposeOf } from '../core/lib.mjs';
+import { formAxExcerpt } from '../core/ax.mjs';
 const args = parseArgs();
 const urls = readUrls(args);
 if (!urls.length) {
@@ -177,7 +178,10 @@ for (const url of urls) {
     flagsAll.push(fl);
   }
   const first = page.locator('form').first();
-  if (await first.count()) out.push('ariaSnapshot(form 0):\n' + (await first.ariaSnapshot().catch((e) => 'ERR ' + e.message)));
+  if (await first.count()) {
+    const tree = await formAxExcerpt(page);
+    if (tree) out.push(tree);
+  }
   if (args['try-empty-submit']) {
     g.arm();
     for (const f of data.groups.filter((x) => x.fi !== 'outside')) {
