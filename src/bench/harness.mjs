@@ -53,6 +53,15 @@ function scoreSplit(doc, cases) {
       continue;
     }
     const have = scsOn(doc, c.path);
+    // ACT passed cases: a false positive is flagging the criterion the case passed, not any other finding.
+    if (c.mustNotFlag?.length) {
+      goodPages++;
+      const bad = c.mustNotFlag.filter((sc) => have.has(sc));
+      if (bad.length) {
+        fpPages++;
+        fpFindings += bad.length;
+      }
+    }
     for (const sc of c.expect || []) {
       expect++;
       perSc[sc] = perSc[sc] || { expect: 0, hit: 0 };

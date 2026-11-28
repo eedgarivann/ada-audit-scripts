@@ -1,6 +1,6 @@
 {
   "version": "4.5.0",
-  "measuredAt": "2026-11-28T22:07:03.335Z",
+  "measuredAt": "2026-11-28T22:48:14.188Z",
   "tools": [
     "inventory",
     "axe",
@@ -85,44 +85,100 @@
     "falsePositiveRate": 0
   },
   "heldOut": {
-    "cases": 4,
-    "scHits": 3,
-    "scExpected": 3,
-    "scRecall": 1,
+    "cases": 36,
+    "scHits": 16,
+    "scExpected": 19,
+    "scRecall": 0.842,
     "perSc": {
-      "1.4.3": {
-        "expect": 1,
-        "hit": 1,
+      "1.1.1": {
+        "expect": 2,
+        "hit": 2,
         "recall": 1
       },
-      "2.5.3": {
-        "expect": 1,
+      "1.4.3": {
+        "expect": 3,
+        "hit": 3,
+        "recall": 1
+      },
+      "2.1.2": {
+        "expect": 2,
         "hit": 1,
+        "recall": 0.5
+      },
+      "2.4.2": {
+        "expect": 2,
+        "hit": 2,
+        "recall": 1
+      },
+      "2.4.6": {
+        "expect": 1,
+        "hit": 0,
+        "recall": 0
+      },
+      "2.4.7": {
+        "expect": 1,
+        "hit": 0,
+        "recall": 0
+      },
+      "2.5.3": {
+        "expect": 3,
+        "hit": 3,
+        "recall": 1
+      },
+      "3.1.1": {
+        "expect": 2,
+        "hit": 2,
         "recall": 1
       },
       "3.2.1": {
         "expect": 1,
         "hit": 1,
         "recall": 1
+      },
+      "4.1.2": {
+        "expect": 2,
+        "hit": 2,
+        "recall": 1
       }
     },
-    "misses": [],
-    "goodPages": 1,
-    "falsePositiveFindings": 0,
-    "falsePositivePages": 0,
-    "falsePositiveRate": 0
+    "misses": [
+      {
+        "id": "act-oj04fd-f1c9efb4",
+        "sc": "2.4.7",
+        "path": "act/oj04fd/f1c9efb4c8d1b5f7870c693bce2e6ca046dd768d.html"
+      },
+      {
+        "id": "act-80af7b-62fd24e7",
+        "sc": "2.1.2",
+        "path": "act/80af7b/62fd24e73ea55f55ad45de392128a816a6f03526.html"
+      },
+      {
+        "id": "act-b49b2e-6000a70b",
+        "sc": "2.4.6",
+        "path": "act/b49b2e/6000a70ba2da9a828fa9c817ae6a0d2c092522fb.html"
+      }
+    ],
+    "goodPages": 17,
+    "falsePositiveFindings": 3,
+    "falsePositivePages": 3,
+    "falsePositiveRate": 0.176
   },
   "all": {
-    "scRecall": 1,
-    "scHits": 16,
-    "scExpected": 16,
-    "falsePositiveRate": 0,
-    "falsePositivePages": 0,
-    "goodPages": 6,
+    "scRecall": 0.906,
+    "scHits": 29,
+    "scExpected": 32,
+    "falsePositiveRate": 0.136,
+    "falsePositivePages": 3,
+    "goodPages": 22,
     "perSc": {
+      "1.1.1": {
+        "expect": 2,
+        "hit": 2,
+        "recall": 1
+      },
       "1.4.3": {
-        "expect": 3,
-        "hit": 3,
+        "expect": 5,
+        "hit": 5,
         "recall": 1
       },
       "1.4.11": {
@@ -131,13 +187,13 @@
         "recall": 1
       },
       "2.1.2": {
-        "expect": 1,
-        "hit": 1,
-        "recall": 1
+        "expect": 3,
+        "hit": 2,
+        "recall": 0.667
       },
       "2.4.2": {
-        "expect": 2,
-        "hit": 2,
+        "expect": 4,
+        "hit": 4,
         "recall": 1
       },
       "2.4.3": {
@@ -146,14 +202,14 @@
         "recall": 1
       },
       "2.4.6": {
-        "expect": 1,
+        "expect": 2,
         "hit": 1,
-        "recall": 1
+        "recall": 0.5
       },
       "2.4.7": {
-        "expect": 1,
+        "expect": 2,
         "hit": 1,
-        "recall": 1
+        "recall": 0.5
       },
       "2.4.11": {
         "expect": 1,
@@ -161,6 +217,11 @@
         "recall": 1
       },
       "2.5.3": {
+        "expect": 4,
+        "hit": 4,
+        "recall": 1
+      },
+      "3.1.1": {
         "expect": 2,
         "hit": 2,
         "recall": 1
@@ -173,6 +234,11 @@
       "3.2.4": {
         "expect": 1,
         "hit": 1,
+        "recall": 1
+      },
+      "4.1.2": {
+        "expect": 2,
+        "hit": 2,
         "recall": 1
       }
     }
@@ -197,5 +263,5 @@
     },
     "afterPageFalsePositives": 0
   },
-  "offlineNote": "Phase 1 corpus (planted fixtures, dev + held-out). v4.4.1 on the same pages, one mixed sample, no keyboard-journey/ax-tree/contrast-pixels: 11/16 SC recall (0.688), 0 false-positive pages. See bench/before-v4.4.1.json. 3.2.4 is scored on a two-page group because the checker only compares components that repeat inside one sample."
+  "offlineNote": "Gate numbers are the 4.5.0 run on 53 cases (17 dev planted pages, 36 held-out). Held-out adds 32 unmodified ACT Rules cases (bench/act-provenance.json, retrieved 2026-11-28) to 4 planted pages. Dev stayed 13/13 with 0 false-positive pages. Held-out is 16/19 (0.842) with 3/17 false-positive pages (0.176). The earlier v4.4.1 figure of 11/16 (0.688) and 0 false-positive pages is bench/before-v4.4.1.json and covers only the original planted pages, not the ACT cases. 3.2.4 is scored on a two-page group. On an ACT passed case, a false positive means that case's own success criterion was flagged."
 }

@@ -154,6 +154,24 @@ test('benchmark gate fails a recall drop or a false-positive rise, including hel
   fp.heldOut.falsePositiveRate = 0.05;
   assert.equal(gateAgainst(fp, score).ok, false);
   assert.equal(gateAgainst(score, score).ok, true);
+  const act = scoreCorpus(
+    {
+      findings: [
+        { kind: 'failure', wcag: [{ sc: '1.4.3' }], locations: [{ url: 'http://127.0.0.1/act/pass.html' }] },
+        { kind: 'failure', wcag: [{ sc: '4.1.2' }], locations: [{ url: 'http://127.0.0.1/act/pass.html' }] },
+        { kind: 'failure', wcag: [{ sc: '1.1.1' }], locations: [{ url: 'http://127.0.0.1/act/fail.html' }] },
+      ],
+    },
+    {
+      cases: [
+        { id: 'p', path: 'act/pass.html', split: 'held-out', mustNotFlag: ['1.4.3'] },
+        { id: 'f', path: 'act/fail.html', split: 'held-out', expect: ['1.1.1'] },
+      ],
+    },
+  );
+  assert.equal(act.heldOut.scRecall, 1);
+  assert.equal(act.heldOut.falsePositivePages, 1);
+  assert.equal(act.heldOut.goodPages, 1);
 });
 
 test('statement draft names methods and avoids banned claims', () => {
