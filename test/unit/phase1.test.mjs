@@ -110,10 +110,20 @@ test('keyboard session refuses submit and detects a trap and an in-view scroll',
   assert.deepEqual(keysForControl({ tag: 'button', type: 'button' }), ['Enter', 'Space']);
   assert.deepEqual(keysForControl({ tag: 'a', role: 'link' }), ['Enter']);
   assert.deepEqual(keysForControl({ tag: 'input', type: 'checkbox' }), ['Space']);
-  assert.equal(trapVerdict([{ target: 'a' }, { target: 'a' }, { target: 'a' }]).trap, true);
+  assert.equal(trapVerdict([{ target: 'a' }, { target: 'a' }, { target: 'a' }], { tabbableCount: 3 }).trap, true);
+  assert.equal(trapVerdict([{ target: 'a' }, { target: 'a' }, { target: 'a' }], { tabbableCount: 1 }).trap, false);
+  assert.equal(trapVerdict([{ target: 'body' }, { target: 'body' }, { target: 'body' }]).trap, false);
+  assert.equal(
+    trapVerdict(
+      ['a', 'b', 'a', 'b'].map((k) => ({ trapKey: k })),
+      { tabbableCount: 4 },
+    ).trap,
+    true,
+  );
   assert.equal(trapVerdict([{ target: 'a' }, { target: 'b' }], { dialogTrapped: true }).trap, true);
   assert.equal(unexpectedScroll({ wasInView: true, scrollDelta: { x: 0, y: 120 } }), true);
   assert.equal(unexpectedScroll({ wasInView: false, scrollDelta: { x: 0, y: 400 } }), false);
+  assert.equal(unexpectedScroll({ wasInView: true, scrollDelta: { x: 222, y: 0 }, viewportWidth: 1440, viewportHeight: 900 }), false);
 });
 
 test('focus pixels: no change and no ring is a verified miss; a ring is not', () => {

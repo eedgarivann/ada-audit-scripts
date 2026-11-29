@@ -25,9 +25,9 @@ npx ada-audit https://example.org/ https://example.org/about https://example.org
 **Without cloning** (installs this tagged release from GitHub; the package is not on the npm registry):
 ```sh
 npx -y playwright@1.65.1 install chromium       # once; same Playwright version the tools pin
-npx -y github:eedgarivann/ada-audit-scripts#v4.5.0 https://example.org/ https://example.org/contact --format json,md,html,pdf
+npx -y github:eedgarivann/ada-audit-scripts#v4.5.1 https://example.org/ https://example.org/contact --format json,md,html,pdf
 ```
-Pin the tag (`#v4.5.0`) so audits are reproducible.
+Pin the tag (`#v4.5.1`) so audits are reproducible.
 
 Hand over `audit-output/report.pdf` (or open `report.html` / `report.md`). See a full [sample report](docs/sample-report/report.pdf) ([HTML](docs/sample-report/report.html), [Markdown](docs/sample-report/report.md), [JSON](docs/sample-report/findings.json)) made from the fictional checkout fixture.
 
@@ -98,9 +98,9 @@ Interrupted runs can continue: `npx ada-audit --resume --out ./audit-output` ski
 - Platform fix hints describe common settings and patterns; themes, apps and plans differ, so check them against your own setup. Menu paths were checked against official vendor docs on 2026-11-15: [docs/platform-hints.md](docs/platform-hints.md).
 
 ## Accuracy notes (15 Nov 2026; estimates, not guarantees)
-**W3C BAD demo.** On 28 Nov 2026, 4.5.0 against the live before/after pages (default tools, no manual pass) scored **16/18** on the home answer key (misses 2.4.1 and 2.4.2). That is the scripts-only number and the final report, because this version has no separate manual pass. The 11-15 baselines were 8/18 scripts-only and 13/18 for a final report that included manual steps. The after home page is not clean: 4 failure groups, of which 2.5.8 and 1.4.10 are WCAG 2.2 criteria the 2012 after page was not built for, and 1.3.2 and 3.2.1 are false-positive candidates. Across home, news, tickets, and survey the same run is **60/73**. An earlier procedure scored 67/73 with 4.1.0; that count is not comparable line for line with this scorer. Details: [bench/bad-4.5.0.json](bench/bad-4.5.0.json).
+**W3C BAD demo.** On 29 Nov 2026, 4.5.1 against the live before/after pages (default tools, no manual pass) scored **18/18** on the home answer key. That is the scripts-only number and the final report, because this version has no separate manual pass. 4.5.0 was 16/18 on the same key (misses 2.4.1 and 2.4.2). The 11-15 baselines were 8/18 scripts-only and 13/18 for a final report that included manual steps. The fixed home page has 2 failure groups, both WCAG 2.2 criteria the 2012 after page was not built for (2.5.8 and 1.4.10). The 4.5.0 false-positive candidates on that page (1.3.2 and 3.2.1) are not flagged. Across home, news, tickets, and survey the same run is **68/73** (4.5.0 was 60/73). Remaining misses: news 1.4.3, tickets 1.4.1 and 2.4.6, survey 1.4.1 and 1.4.3. An earlier procedure scored 67/73 with 4.1.0; that count is not comparable line for line with this scorer. Details: [bench/bad-4.5.1.json](bench/bad-4.5.1.json).
 
-The offline gate (`npm run bench`) is a separate corpus: planted fixtures plus 32 ACT Rules cases. Dev recall 13/13 with no false-positive pages; held-out 16/19 with false positives on 3 of 17 passing pages. CI fails if those move the wrong way by more than the margins in `bench/baseline.json`.
+The offline gate (`npm run bench`) is a separate corpus: planted fixtures plus unmodified ACT Rules cases. On the 4.5.1 corpus, dev recall is 19/19 with no false-positive pages, and held-out recall is 24/24 with no false-positive pages (4.5.0 was 16/19 and 3/17 on a smaller held-out set). CI fails if those move the wrong way by more than the margins in `bench/baseline.json`.
 
 **Local fixtures (`test/fixtures`).** All 9 planted reading-order/bypass defects are flagged and the 3 clean controls stay clean. `journeys.mjs` finds all 7 planted journey traps (hover-only mega menu, cookie banner that keyboard users can't get past, focus behind an overlay, carousel that steals focus, unlabeled cart icon, 2.5.8 target spacing, timed redirect); the fixed twins reach the goal. The other tools miss the hover-only menu and the focus-stealing carousel outright, and show only symptoms (focus covered, generic clickable) for the cookie banner and overlay. They don't show that the goal is unreachable. On the separate form/checkout test site (15 seeded barriers), the scripts flagged 13/15; the 2 misses were server-side error handling, which needs a manual test on staging.
 

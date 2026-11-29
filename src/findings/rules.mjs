@@ -407,6 +407,15 @@ def('sample-compare', [
   ['DUP-TITLE', 'page-title', ['2.4.2'], 'failure', C, 'moderate', { title: 'Same title on different pages' }],
   ['NO-TITLE', 'page-title', ['2.4.2'], 'failure', C, 'serious', { title: 'Page has no title' }],
   ['GENERIC-TITLE', 'page-title', ['2.4.2'], 'failure', N, 'minor', { title: 'Generic page title' }],
+  [
+    'TITLE-NOT-IDENTIFYING',
+    'page-title',
+    ['2.4.2'],
+    'failure',
+    N,
+    'moderate',
+    { title: 'Page title does not identify the page contents', group: 'page-title:2.4.2:failure' },
+  ],
   ['NAV-ORDER-DIFFERS', 'consistency', ['3.2.3'], 'failure', N, 'moderate', { title: 'Navigation order differs between pages' }],
   [
     'UNNAMED-REPEATED',
@@ -570,6 +579,24 @@ def('journeys', [
 def('inventory', [
   ['NO-TITLE', 'page-title', ['2.4.2'], 'failure', C, 'serious', { title: 'Page has no title', group: 'page-title:2.4.2:failure' }],
   ['GENERIC-TITLE', 'page-title', ['2.4.2'], 'failure', N, 'minor', { title: 'Generic page title', group: 'page-title:2.4.2:failure' }],
+  [
+    'TITLE-NOT-IDENTIFYING',
+    'page-title',
+    ['2.4.2'],
+    'failure',
+    N,
+    'moderate',
+    { title: 'Page title does not identify the page contents', group: 'page-title:2.4.2:failure' },
+  ],
+  [
+    'HEADING-HIDDEN',
+    'headings-labels',
+    ['2.4.6'],
+    'failure',
+    N,
+    'moderate',
+    { title: 'Heading is off-screen and does not describe the visible section' },
+  ],
   [
     'NO-HEADINGS',
     'headings-labels',

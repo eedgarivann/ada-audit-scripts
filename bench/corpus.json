@@ -571,6 +571,108 @@
       "testcaseId": "2f35ed62ed14afb6d9e8b886e95e846f0cfa0d2a",
       "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/23a2a8/2f35ed62ed14afb6d9e8b886e95e846f0cfa0d2a.html",
       "mustNotFlag": ["1.1.1"]
+    },
+    {
+      "id": "nav-bypass",
+      "path": "phase1/nav-bypass.html",
+      "expect": ["2.4.1"],
+      "split": "dev"
+    },
+    {
+      "id": "title-core-a",
+      "path": "phase1/title-core-a.html",
+      "expect": ["2.4.2"],
+      "split": "dev"
+    },
+    {
+      "id": "title-core-b",
+      "path": "phase1/title-core-b.html",
+      "expect": ["2.4.2"],
+      "split": "dev"
+    },
+    {
+      "id": "focus-none",
+      "path": "phase1/focus-none.html",
+      "expect": ["2.4.7"],
+      "split": "dev"
+    },
+    {
+      "id": "trap-pair",
+      "path": "phase1/trap-pair.html",
+      "expect": ["2.1.2"],
+      "split": "dev"
+    },
+    {
+      "id": "heading-hidden",
+      "path": "phase1/heading-hidden.html",
+      "expect": ["2.4.6"],
+      "split": "dev"
+    },
+    {
+      "id": "nav-bypass-good",
+      "path": "phase1/nav-bypass-good.html",
+      "mustNotFlag": ["2.4.1"],
+      "split": "dev"
+    },
+    {
+      "id": "float-header",
+      "path": "phase1/float-header.html",
+      "mustNotFlag": ["1.3.2"],
+      "split": "dev"
+    },
+    {
+      "id": "clipped-name",
+      "path": "phase1/clipped-name.html",
+      "mustNotFlag": ["2.5.3"],
+      "split": "dev"
+    },
+    {
+      "id": "role-none-img",
+      "path": "phase1/role-none-img.html",
+      "mustNotFlag": ["1.1.1"],
+      "split": "dev"
+    },
+    {
+      "id": "scroll-wide",
+      "path": "phase1/scroll-wide.html",
+      "mustNotFlag": ["3.2.1"],
+      "split": "dev"
+    },
+    {
+      "id": "heldout-nav",
+      "path": "phase1/heldout-nav.html",
+      "expect": ["2.4.1"],
+      "split": "held-out"
+    },
+    {
+      "id": "heldout-focus",
+      "path": "phase1/heldout-focus.html",
+      "expect": ["2.4.7"],
+      "split": "held-out"
+    },
+    {
+      "id": "heldout-cycle",
+      "path": "phase1/heldout-cycle.html",
+      "expect": ["2.1.2"],
+      "split": "held-out"
+    },
+    {
+      "id": "heldout-title-a",
+      "path": "phase1/heldout-title-a.html",
+      "expect": ["2.4.2"],
+      "split": "held-out"
+    },
+    {
+      "id": "heldout-title-b",
+      "path": "phase1/heldout-title-b.html",
+      "expect": ["2.4.2"],
+      "split": "held-out"
+    },
+    {
+      "id": "heldout-present",
+      "path": "phase1/heldout-present.html",
+      "mustNotFlag": ["1.1.1"],
+      "split": "held-out"
     }
   ]
 }

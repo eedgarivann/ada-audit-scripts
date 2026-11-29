@@ -34,16 +34,37 @@ async function visibleOf(session, backendNodeId) {
       objectId: object.objectId,
       returnByValue: true,
       functionDeclaration: `function(){
-        const label = this.labels && this.labels[0] ? (this.labels[0].innerText || '') : '';
-        const text = (this.innerText || this.value || '').replace(/\\s+/g, ' ').trim();
+        const hidden = (el) => {
+          if (!el || el.nodeType !== 1) return false;
+          const cs = getComputedStyle(el);
+          if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return true;
+          const r = el.getBoundingClientRect();
+          if (r.width <= 1 || r.height <= 1) return true;
+          if (r.bottom < 0 || r.right < 0 || r.top < -40 || r.left < -40) return true;
+          if (cs.clip && cs.clip !== 'auto' && /rect\\(0/.test(cs.clip)) return true;
+          return false;
+        };
+        const visibleText = (el) => {
+          let out = '';
+          const walk = (n) => {
+            if (n.nodeType === 3) { out += n.textContent; return; }
+            if (n.nodeType !== 1 || hidden(n)) return;
+            for (const c of n.childNodes) walk(c);
+          };
+          walk(el);
+          return out.replace(/\\s+/g, ' ').trim();
+        };
+        const labelEl = this.labels && this.labels[0];
+        const label = labelEl && !hidden(labelEl) ? visibleText(labelEl) : '';
+        const text = visibleText(this) || (this.value || '');
         const cs = getComputedStyle(this);
         const r = this.getBoundingClientRect();
         return {
           tag: (this.tagName || '').toLowerCase(),
-          visible: label || text,
+          visible: (label || text).replace(/\\s+/g, ' ').trim(),
           ariaLevel: this.getAttribute && this.getAttribute('aria-level'),
           hidden: this.getAttribute && this.getAttribute('aria-hidden'),
-          shown: r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none',
+          shown: r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !hidden(this),
         };
       }`,
     });

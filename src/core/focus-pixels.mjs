@@ -29,12 +29,20 @@ export function styleShowsIndicator(ring) {
  * @param {string} ring  DESCRIBE_FOCUS ring string
  */
 export function focusVisibleVerdict(diff, ring) {
-  const pixels = diff.comparable && (diff.changed >= 12 || diff.ratio >= 0.008);
   const style = styleShowsIndicator(ring);
-  if (pixels || style) return { fail: false, confidence: pixels && style ? 'verified' : 'inferred', pixels, style };
+  // A few antialiased pixels are not a focus indicator. outline:none with no other
+  // computed change fails 2.4.7 even when the screenshot jitters slightly.
+  const substantial = diff.comparable && (diff.changed >= 40 || diff.ratio >= 0.02);
+  if (style || substantial) return { fail: false, confidence: style && substantial ? 'verified' : 'inferred', pixels: substantial, style };
   if (!diff.comparable)
-    return { fail: false, confidence: 'inferred', pixels: false, style: false, reason: 'could not compare screenshots' };
-  return { fail: true, confidence: 'verified', pixels: false, style: false, reason: 'no pixel change and no computed outline or shadow' };
+    return { fail: !style, confidence: 'inferred', pixels: false, style, reason: style ? '' : 'no computed focus indicator' };
+  return {
+    fail: true,
+    confidence: 'verified',
+    pixels: false,
+    style: false,
+    reason: 'no computed outline, shadow, border or background change, and no substantial pixel change',
+  };
 }
 
 /** obscured fraction from a hit grid. >= 0.99 is fully covered (2.4.11). Partial is recorded, not an AA failure. */

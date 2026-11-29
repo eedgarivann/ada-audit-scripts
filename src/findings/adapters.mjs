@@ -91,6 +91,8 @@ export const ADAPTERS = {
         const aaa = v.tags.includes('wcag2aaa') || scs.some((s) => SC[s]?.[1] === 'AAA');
         const kind = scs.length && !aaa ? 'failure' : aaa ? 'aaa' : 'best-practice';
         for (const n of v.nodes || []) {
+          // role=none/presentation removes the image from the accessibility tree, so a missing alt is not 1.1.1.
+          if (v.id === 'image-alt' && /role\s*=\s*["']?(none|presentation)\b/i.test(n.html || '')) continue;
           out.push({
             tool: 'axe',
             ruleId: `axe/${v.id}`,

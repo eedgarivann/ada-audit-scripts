@@ -41,6 +41,12 @@ for (const url of urls) {
   guard.arm();
   const lines = [header('keyboard-journey', `${url} width=${width} method=keyboard-session`)];
   const stops = [];
+  const tabbableCount = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(
+        (e) => !e.disabled && (e.offsetWidth || e.offsetHeight || e.getClientRects().length),
+      ).length,
+  );
   let dialogTrapped = false;
   let resized = false;
   const viewport = { width, height };
@@ -57,9 +63,11 @@ for (const url of urls) {
       continue;
     }
     const target = `${f.tag || f.role}${f.id ? '#' + f.id : ''} "${f.name}" @${f.rect.x},${f.rect.y}`;
-    const comfortablyInView =
-      f.inView && f.rect.y > 80 && f.rect.y + f.rect.h < height - 80 && f.rect.x > 8 && f.rect.x + f.rect.w < width - 8;
-    const stop = { target, scrollDelta, wasInView: comfortablyInView, rect: f.rect, ring: f.ring };
+    const trapKey = `${f.tag || f.role}${f.id ? '#' + f.id : ''} "${f.name}"`;
+    const beforeTop = f.rect.y + scrollDelta.y;
+    const beforeLeft = f.rect.x + scrollDelta.x;
+    const wasInView = beforeTop >= 0 && beforeLeft >= 0 && beforeTop + f.rect.h <= height && beforeLeft + f.rect.w <= width;
+    const stop = { target, trapKey, scrollDelta, wasInView, viewportHeight: height, viewportWidth: width, rect: f.rect, ring: f.ring };
     stops.push(stop);
     if (unexpectedScroll(stop))
       lines.push(
@@ -87,22 +95,34 @@ for (const url of urls) {
       }
       return { hits, covered };
     }, f.rect);
-    const focusedShot = await clipShot(page, f.rect);
+    const readCue = () =>
+      page.evaluate(() => {
+        const el = window.__adaFocus && window.__adaFocus.isConnected ? window.__adaFocus : document.activeElement;
+        if (!el || el === document.body) return '';
+        const cs = getComputedStyle(el);
+        return [cs.outlineStyle, cs.outlineWidth, cs.boxShadow, cs.backgroundColor, cs.borderTopWidth, cs.borderTopColor, cs.color].join(
+          '|',
+        );
+      });
     await page.evaluate(() => {
       const el = document.activeElement;
-      if (el && el !== document.body) {
-        window.__adaFocus = el;
-        el.blur();
-      }
+      if (el && el !== document.body) window.__adaFocus = el;
+    });
+    const focusCue = await readCue();
+    const focusedShot = await clipShot(page, f.rect);
+    await page.evaluate(() => {
+      if (window.__adaFocus && window.__adaFocus.isConnected) window.__adaFocus.blur();
     });
     await sleep(40);
+    const blurredCue = await readCue();
     const blurredShot = await clipShot(page, f.rect);
     await page.evaluate(() => {
       if (window.__adaFocus && window.__adaFocus.isConnected) window.__adaFocus.focus();
     });
     await sleep(30);
+    const ring = focusCue && blurredCue && focusCue !== blurredCue ? `changed ${focusCue}` : 'NONE';
     const diff = pixelDiff(focusedShot, blurredShot);
-    const vis = focusVisibleVerdict(diff, f.ring);
+    const vis = focusVisibleVerdict(diff, ring);
     if (vis.fail)
       lines.push(
         `FLAG\tFOCUS-NOT-VISIBLE\t${target}\tchanged=${diff.changed}/${diff.total} ring=${f.ring} (2.4.7) method=pixel+computed-style confidence=${vis.confidence}`,
@@ -179,13 +199,13 @@ for (const url of urls) {
     }
 
     lines.push(`${i}\t${target}\tscrollDelta=${scrollDelta.x},${scrollDelta.y}\tring=${f.ring}`);
-    const trapNow = trapVerdict(stops, { dialogTrapped: false });
+    const trapNow = trapVerdict(stops, { dialogTrapped: false, tabbableCount });
     if (trapNow.trap) {
       lines.push(`FLAG\tKEYBOARD-TRAP\t${target}\t${trapNow.reason} (2.1.2) method=keyboard-session confidence=inferred`);
       break;
     }
   }
-  const trap = trapVerdict(stops, { dialogTrapped });
+  const trap = trapVerdict(stops, { dialogTrapped, tabbableCount });
   if (trap.trap && !lines.some((l) => l.includes('KEYBOARD-TRAP')))
     lines.push(`FLAG\tKEYBOARD-TRAP\t${stops.at(-1)?.target || ''}\t${trap.reason} (2.1.2) method=keyboard-session confidence=inferred`);
   if (page.blockedWrites?.length) lines.push('blocked writes: ' + page.blockedWrites.join(' | '));

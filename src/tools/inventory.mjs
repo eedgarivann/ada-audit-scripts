@@ -21,6 +21,8 @@ const QUALITY = `(() => {
   for (const i of document.images) {
     if (!vis(i)) continue; const alt = i.getAttribute('alt'); const src = i.currentSrc || i.src; const w = i.width, h = i.height; const f = [];
     const link = i.closest('a,button'); const lt = link ? txt(link) : '';
+    const role = (i.getAttribute('role') || '').toLowerCase();
+    if (role === 'none' || role === 'presentation') continue;
     if (alt === null) f.push('ALT-MISSING');
     else if (alt.trim() && /\\.(gif|jpe?g|png|svg|webp|bmp)$/i.test(alt.trim())) f.push('ALT-FILENAME');
     else if (alt.trim() && GENERIC_ALT.test(alt.trim())) f.push('ALT-GENERIC');
@@ -61,6 +63,15 @@ const QUALITY = `(() => {
     if ((fs >= bodyFs * 1.2 || (bold && fs >= bodyFs && /^(P|DIV|TD|B|STRONG)$/.test(e.tagName) && e.parentElement && [...e.parentElement.childNodes].filter(c => c.nodeType === 1 || c.textContent.trim()).length > 1)) && alone) fake.push(e.tagName.toLowerCase() + ' "' + t.slice(0, 50) + '" ' + Math.round(fs) + 'px' + (bold ? ' bold' : ''));
   }
   [...new Set(fake)].slice(0, 25).forEach(x => flags.push('FAKE-HEADING?\\t' + x + ' (1.3.1 + 2.4.6: looks like a heading, is not one)'));
+  const off = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return true; if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.right < 0 || r.top < -40 || r.left < -40) return true; if (cs.clip && cs.clip !== 'auto' && /rect\\(0/.test(cs.clip)) return true; return false; };
+  const visibleWords = [...document.querySelectorAll('p, li, td, h1, h2, h3, h4, figcaption, div')].filter(e => vis(e) && !off(e)).map(txt).join(' ').toLowerCase();
+  const structural = /^(main |site )?(navigation|nav|menu|header|footer|search|content|sidebar|banner|main)$/i;
+  for (const h of document.querySelectorAll('h1,h2,h3,h4,h5,h6,[role=heading]')) {
+    if (!off(h)) continue;
+    const t = txt(h); if (!t || structural.test(t)) continue;
+    const words = t.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+    if (words.length && !words.some(w => visibleWords.includes(w))) flags.push('HEADING-HIDDEN\\t"' + t.slice(0, 60) + '" is not on screen and none of its words appear in the visible section (2.4.6)');
+  }
   if (!hs.filter(h => !h.closest('header,[role=banner],nav,footer')).length && fake.length) flags.push('NO-REAL-HEADINGS\\tcontent sections use styled text, not headings (1.3.1, 2.4.6 "headings not programmatically determined")');
   // labels: generic or duplicated within a form (2.4.6)
   for (const f of document.querySelectorAll('form')) { const seen = {}; for (const c of f.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=image]),select,textarea')) { if (!vis(c)) continue; const l = (c.labels?.[0] ? txt(c.labels[0]) : c.getAttribute('aria-label') || '').trim(); if (!l) continue; if (/^(field|input|text|enter|value|\\*|:|select|choose|option|\\?)\\s*\\d*:?$/i.test(l)) flags.push('LABEL-GENERIC\\t"' + l + '" (2.4.6)'); if (seen[l.toLowerCase()] && c.type !== 'radio' && c.type !== 'checkbox') flags.push('LABEL-DUP\\t"' + l + '" used for 2+ fields (2.4.6)'); seen[l.toLowerCase()] = 1; } }
@@ -151,10 +162,23 @@ page.on('response', (r) => {
 page.on('requestfailed', (r) => {
   if (r.resourceType() === 'image') broken.set(r.url(), 'failed ' + (r.failure()?.errorText || ''));
 });
-function titleFlags(title, url) {
+const TITLE_STOP = new Set(['welcome', 'hello', 'home', 'page', 'site', 'website', 'online', 'official']);
+function titleFlags(title, url, headings = []) {
   const t = String(title || '').trim();
   if (!t) return [`NO-TITLE\t${url} (2.4.2)`];
   if (/^(untitled|home|page|document|index|new page|welcome)$/i.test(t)) return [`GENERIC-TITLE\t"${t}" ${url} (2.4.2)`];
+  const core = t
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const tokens = core
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 4 && !TITLE_STOP.has(w));
+  const topic = (headings || []).join(' ').toLowerCase();
+  if (/^(welcome|hello)\b/i.test(core) && tokens.length && !tokens.some((w) => topic.includes(w)))
+    return [`TITLE-NOT-IDENTIFYING\t"${t}" does not use a word from the page heading (2.4.2)`];
   return [];
 }
 for (const url of urls) {
@@ -210,7 +234,7 @@ for (const url of urls) {
   const lines = [
     header('inventory', url),
     `title: ${d.title}`,
-    ...titleFlags(d.title, url),
+    ...titleFlags(d.title, url, d.headings),
     `lang: ${d.lang} xml:lang: ${d.xmlLang}${!d.lang ? '  NO-LANG (3.1.1 candidate)' : ''}`,
     `headings (${d.headings.length}): ${d.headings.length ? '' : 'NONE'}`,
     ...(d.headings.length ? [] : ['NO-HEADINGS\tno h1-h6 and no role=heading (2.4.6: nothing describes the sections; 1.3.1)']),

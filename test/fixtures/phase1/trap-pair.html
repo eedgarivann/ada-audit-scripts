@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Pair trap – Field press</title>
+<style>body{color:#1a1a1a;background:#fff;font:16px/1.5 system-ui,sans-serif}:focus-visible{outline:3px solid #1a5fb4}</style></head>
+<body>
+<main>
+  <h1>Chooser</h1>
+  <a href="help.html">Leave this page</a>
+  <button type="button" id="one">First choice</button>
+  <button type="button" id="two">Second choice</button>
+</main>
+<script>
+document.getElementById('one').addEventListener('blur', () => document.getElementById('two').focus());
+document.getElementById('two').addEventListener('blur', () => document.getElementById('one').focus());
+</script>
+</body>
+</html>
