@@ -1,6 +1,6 @@
 {
   "name": "ada-audit-scripts",
-  "version": "4.4.1",
+  "version": "4.5.1",
   "description": "Read-only accessibility audit toolkit (WCAG 2.2 AA candidates): one CLI, parallel Playwright + axe-core + simulated screen reader + persona journeys, a versioned findings schema and prioritized fix reports (Markdown, HTML, SARIF, CSV). Not a compliance certification.",
   "license": "MIT",
   "type": "module",
@@ -71,7 +71,10 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run lint && npm run format:check && npm run test:unit",
+    "lint:banned": "node scripts/lint-banned.mjs",
+    "coverage:docs": "node scripts/coverage.mjs",
+    "bench": "node scripts/bench.mjs",
+    "check": "npm run lint && npm run format:check && npm run lint:banned && npm run test:unit",
     "prepublishOnly": "npm run check && npm test"
   },
   "dependencies": {

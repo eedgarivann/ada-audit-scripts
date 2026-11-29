@@ -5,7 +5,10 @@ bin/ada-audit.mjs            CLI entry (npx ada-audit)
 src/cli/ada-audit.mjs        argument/config parsing, job planning, exit codes
 src/core/runner.mjs          shared browser server, concurrency pool, timeouts, retries, shard merge
 src/core/lib.mjs             safePage (read-only guard), open (retries), helpers shared by tools
-src/tools/*.mjs              the 13 audit tools (plain scripts; unchanged CLI and output formats)
+src/tools/*.mjs              audit tools (plain scripts; v4 entry points keep working)
+src/core/checkpoint.mjs      resume manifest, chunks, heartbeat
+src/core/settle.mjs          per-engine open budget and DOM quiet window
+src/bench/harness.mjs        offline recall / false-positive scorer
 src/tools/registry.mjs       how the CLI runs each tool (default set, sharding, flags)
 src/findings/rules.mjs       rule catalog: tool flag code -> concept, WCAG SC, kind, confidence, severity, dedupe group
 src/findings/remediation.mjs fix library per concept: who it hurts, steps, before/after code, platform hints, verify
@@ -29,7 +32,7 @@ root *.mjs                   v4 entry points (thin wrappers) — existing comman
 
 Why processes, not one in-process loop: the tools are self-contained scripts with their own flags and output files, and process isolation means a hung or crashing page cannot take the whole run down. Sharing the browser removes the main per-tool cost (launch) while keeping that isolation.
 
-## Read-only guarantee
+## Read-only by design
 `safePage` routes every request in the context and aborts anything other than GET/HEAD/OPTIONS, blocks service workers and logs blocked writes. Connecting to the shared browser does not change this: the route is installed on each tool's own context. Do not remove it.
 
 ## Adding a rule

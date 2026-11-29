@@ -1,0 +1,678 @@
+{
+  "name": "phase1-offline",
+  "note": "Dev cases are our planted fixtures and may be tuned. Held-out cases are scored and gated and must not be used to adjust thresholds. Held-out includes a small planted set plus unmodified W3C ACT Rules test cases (bench/act-provenance.json, retrieved 2026-11-28). On an ACT passed case, a false positive is a finding for that case's success criterion (mustNotFlag), not any other finding. passed:true fixtures still count any failure. The W3C BAD 18-criterion key is scored separately by scripts/bench-bad.mjs.",
+  "tools": [
+    "inventory",
+    "axe",
+    "context-change",
+    "sample-compare",
+    "tab-walk",
+    "bypass-order",
+    "keyboard-journey",
+    "ax-tree",
+    "contrast-pixels"
+  ],
+  "groups": [
+    {
+      "id": "consistent-names",
+      "paths": ["phase1/id-a.html", "phase1/id-b.html"],
+      "tools": ["sample-compare"],
+      "note": "3.2.4 compares components that repeat inside one sample. A mixed corpus hides that, so this pair is scored on its own."
+    }
+  ],
+  "actRules": {
+    "manifest": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases.json",
+    "retrieved": "2026-11-28",
+    "license": "https://www.w3.org/copyright/software-license-2023/",
+    "provenance": "bench/act-provenance.json",
+    "selection": "First failed and passed examples by testcaseId for each listed rule. Not chosen by whether this suite passes them."
+  },
+  "cases": [
+    {
+      "id": "f55",
+      "path": "phase1/f55-bad.html",
+      "expect": ["3.2.1"],
+      "split": "dev",
+      "note": "F55 onfocus blur"
+    },
+    {
+      "id": "no-headings",
+      "path": "phase1/no-headings.html",
+      "expect": ["2.4.6"],
+      "split": "dev"
+    },
+    {
+      "id": "generic-title",
+      "path": "phase1/generic-title.html",
+      "expect": ["2.4.2"],
+      "split": "dev"
+    },
+    {
+      "id": "name-label",
+      "path": "phase1/name-label-bad.html",
+      "expect": ["2.5.3"],
+      "split": "dev"
+    },
+    {
+      "id": "contrast-solid",
+      "path": "phase1/contrast-bad.html",
+      "expect": ["1.4.3"],
+      "split": "dev"
+    },
+    {
+      "id": "contrast-gradient",
+      "path": "phase1/contrast-gradient.html",
+      "expect": ["1.4.3"],
+      "split": "dev"
+    },
+    {
+      "id": "nontext",
+      "path": "phase1/nontext-bad.html",
+      "expect": ["1.4.11"],
+      "split": "dev"
+    },
+    {
+      "id": "focus-hidden",
+      "path": "phase1/focus-hidden.html",
+      "expect": ["2.4.7", "2.4.11"],
+      "split": "dev"
+    },
+    {
+      "id": "trap",
+      "path": "phase1/trap.html",
+      "expect": ["2.1.2"],
+      "split": "dev"
+    },
+    {
+      "id": "resize",
+      "path": "phase1/resize-bad.html",
+      "expect": ["2.4.3"],
+      "split": "dev"
+    },
+    {
+      "id": "consistent-id",
+      "path": "phase1/id-a.html",
+      "expect": ["2.4.2", "3.2.4"],
+      "split": "dev"
+    },
+    {
+      "id": "consistent-id-b",
+      "path": "phase1/id-b.html",
+      "expect": [],
+      "split": "dev",
+      "note": "Second page for 3.2.4 and 2.4.2. Not scored on its own."
+    },
+    {
+      "id": "f55-good",
+      "path": "phase1/f55-good.html",
+      "passed": true,
+      "split": "dev"
+    },
+    {
+      "id": "name-label-good",
+      "path": "phase1/name-label-good.html",
+      "passed": true,
+      "split": "dev"
+    },
+    {
+      "id": "contrast-good",
+      "path": "phase1/contrast-good.html",
+      "passed": true,
+      "split": "dev"
+    },
+    {
+      "id": "focus-good",
+      "path": "phase1/focus-good.html",
+      "passed": true,
+      "split": "dev"
+    },
+    {
+      "id": "plain-good",
+      "path": "phase1/plain-good.html",
+      "passed": true,
+      "split": "dev"
+    },
+    {
+      "id": "heldout-blur",
+      "path": "phase1/heldout-blur.html",
+      "expect": ["3.2.1"],
+      "split": "held-out"
+    },
+    {
+      "id": "heldout-label",
+      "path": "phase1/heldout-label.html",
+      "expect": ["2.5.3"],
+      "split": "held-out"
+    },
+    {
+      "id": "heldout-contrast",
+      "path": "phase1/heldout-contrast.html",
+      "expect": ["1.4.3"],
+      "split": "held-out"
+    },
+    {
+      "id": "heldout-good",
+      "path": "phase1/heldout-good.html",
+      "passed": true,
+      "split": "held-out"
+    },
+    {
+      "id": "act-afw4f7-19123c99",
+      "path": "act/afw4f7/19123c99ec390011b87736827720d5e1e794bad2.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "afw4f7",
+      "ruleName": "Text has minimum contrast",
+      "approved": true,
+      "actExpected": "failed",
+      "testcaseId": "19123c99ec390011b87736827720d5e1e794bad2",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/afw4f7/19123c99ec390011b87736827720d5e1e794bad2.html",
+      "expect": ["1.4.3"]
+    },
+    {
+      "id": "act-afw4f7-308839f4",
+      "path": "act/afw4f7/308839f424ef1d9dbb5aab0cd9079827ecb00895.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "afw4f7",
+      "ruleName": "Text has minimum contrast",
+      "approved": true,
+      "actExpected": "failed",
+      "testcaseId": "308839f424ef1d9dbb5aab0cd9079827ecb00895",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/afw4f7/308839f424ef1d9dbb5aab0cd9079827ecb00895.html",
+      "expect": ["1.4.3"]
+    },
+    {
+      "id": "act-afw4f7-04344f74",
+      "path": "act/afw4f7/04344f745bd9bad51292748e7893f146c045aae4.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "afw4f7",
+      "ruleName": "Text has minimum contrast",
+      "approved": true,
+      "actExpected": "passed",
+      "testcaseId": "04344f745bd9bad51292748e7893f146c045aae4",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/afw4f7/04344f745bd9bad51292748e7893f146c045aae4.html",
+      "mustNotFlag": ["1.4.3"]
+    },
+    {
+      "id": "act-afw4f7-173cb00f",
+      "path": "act/afw4f7/173cb00f20c52f35970c322dedf7bc11450b70c1.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "afw4f7",
+      "ruleName": "Text has minimum contrast",
+      "approved": true,
+      "actExpected": "passed",
+      "testcaseId": "173cb00f20c52f35970c322dedf7bc11450b70c1",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/afw4f7/173cb00f20c52f35970c322dedf7bc11450b70c1.html",
+      "mustNotFlag": ["1.4.3"]
+    },
+    {
+      "id": "act-2779a5-314d991f",
+      "path": "act/2779a5/314d991fa5328e41f8a806bfbac84d748b41f7ed.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "2779a5",
+      "ruleName": "HTML page has non-empty title",
+      "approved": true,
+      "actExpected": "failed",
+      "testcaseId": "314d991fa5328e41f8a806bfbac84d748b41f7ed",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/2779a5/314d991fa5328e41f8a806bfbac84d748b41f7ed.html",
+      "expect": ["2.4.2"]
+    },
+    {
+      "id": "act-2779a5-4eeff9c9",
+      "path": "act/2779a5/4eeff9c95f15e90ca5abc972079112d1ea5c3d51.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "2779a5",
+      "ruleName": "HTML page has non-empty title",
+      "approved": true,
+      "actExpected": "failed",
+      "testcaseId": "4eeff9c95f15e90ca5abc972079112d1ea5c3d51",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/2779a5/4eeff9c95f15e90ca5abc972079112d1ea5c3d51.html",
+      "expect": ["2.4.2"]
+    },
+    {
+      "id": "act-2779a5-0ad882df",
+      "path": "act/2779a5/0ad882dffaf6edd16058119e1c513b4746b0ac27.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "2779a5",
+      "ruleName": "HTML page has non-empty title",
+      "approved": true,
+      "actExpected": "passed",
+      "testcaseId": "0ad882dffaf6edd16058119e1c513b4746b0ac27",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/2779a5/0ad882dffaf6edd16058119e1c513b4746b0ac27.html",
+      "mustNotFlag": ["2.4.2"]
+    },
+    {
+      "id": "act-2779a5-64771c39",
+      "path": "act/2779a5/64771c390e57375a822a7223362ea7bb859c0a96.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "2779a5",
+      "ruleName": "HTML page has non-empty title",
+      "approved": true,
+      "actExpected": "passed",
+      "testcaseId": "64771c390e57375a822a7223362ea7bb859c0a96",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/2779a5/64771c390e57375a822a7223362ea7bb859c0a96.html",
+      "mustNotFlag": ["2.4.2"]
+    },
+    {
+      "id": "act-oj04fd-f1c9efb4",
+      "path": "act/oj04fd/f1c9efb4c8d1b5f7870c693bce2e6ca046dd768d.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "oj04fd",
+      "ruleName": "Element in sequential focus order has visible focus",
+      "approved": true,
+      "actExpected": "failed",
+      "testcaseId": "f1c9efb4c8d1b5f7870c693bce2e6ca046dd768d",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/oj04fd/f1c9efb4c8d1b5f7870c693bce2e6ca046dd768d.html",
+      "expect": ["2.4.7"]
+    },
+    {
+      "id": "act-oj04fd-52be6331",
+      "path": "act/oj04fd/52be6331dc0978990a8b806a9a4a84bf738a43e1.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "oj04fd",
+      "ruleName": "Element in sequential focus order has visible focus",
+      "approved": true,
+      "actExpected": "passed",
+      "testcaseId": "52be6331dc0978990a8b806a9a4a84bf738a43e1",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/oj04fd/52be6331dc0978990a8b806a9a4a84bf738a43e1.html",
+      "mustNotFlag": ["2.4.7"]
+    },
+    {
+      "id": "act-oj04fd-95cf4fdf",
+      "path": "act/oj04fd/95cf4fdf26825900e91a30eaf6c2235516db79f9.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "oj04fd",
+      "ruleName": "Element in sequential focus order has visible focus",
+      "approved": true,
+      "actExpected": "passed",
+      "testcaseId": "95cf4fdf26825900e91a30eaf6c2235516db79f9",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/oj04fd/95cf4fdf26825900e91a30eaf6c2235516db79f9.html",
+      "mustNotFlag": ["2.4.7"]
+    },
+    {
+      "id": "act-97a4e1-1a6035f4",
+      "path": "act/97a4e1/1a6035f4f09b339ac53bc547fc727a51ab05a3c6.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "97a4e1",
+      "ruleName": "Button has non-empty accessible name",
+      "approved": true,
+      "actExpected": "failed",
+      "testcaseId": "1a6035f4f09b339ac53bc547fc727a51ab05a3c6",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/97a4e1/1a6035f4f09b339ac53bc547fc727a51ab05a3c6.html",
+      "expect": ["4.1.2"]
+    },
+    {
+      "id": "act-97a4e1-1ec8deb0",
+      "path": "act/97a4e1/1ec8deb0b18514b612774d3af39b5ad41f2a792b.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "97a4e1",
+      "ruleName": "Button has non-empty accessible name",
+      "approved": true,
+      "actExpected": "failed",
+      "testcaseId": "1ec8deb0b18514b612774d3af39b5ad41f2a792b",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/97a4e1/1ec8deb0b18514b612774d3af39b5ad41f2a792b.html",
+      "expect": ["4.1.2"]
+    },
+    {
+      "id": "act-97a4e1-00fe2071",
+      "path": "act/97a4e1/00fe207175e40ddc81a86fb09504e5fa33b7dd0f.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "97a4e1",
+      "ruleName": "Button has non-empty accessible name",
+      "approved": true,
+      "actExpected": "passed",
+      "testcaseId": "00fe207175e40ddc81a86fb09504e5fa33b7dd0f",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/97a4e1/00fe207175e40ddc81a86fb09504e5fa33b7dd0f.html",
+      "mustNotFlag": ["4.1.2"]
+    },
+    {
+      "id": "act-97a4e1-3004e7b1",
+      "path": "act/97a4e1/3004e7b1a47b2e5a5c77b3eef36b50d495c9e4a1.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "97a4e1",
+      "ruleName": "Button has non-empty accessible name",
+      "approved": true,
+      "actExpected": "passed",
+      "testcaseId": "3004e7b1a47b2e5a5c77b3eef36b50d495c9e4a1",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/97a4e1/3004e7b1a47b2e5a5c77b3eef36b50d495c9e4a1.html",
+      "mustNotFlag": ["4.1.2"]
+    },
+    {
+      "id": "act-2ee8b8-20a5e321",
+      "path": "act/2ee8b8/20a5e321fc6a5cb2bfcd520acb8cda21e6925254.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "2ee8b8",
+      "ruleName": "Visible label is part of accessible name",
+      "approved": false,
+      "actExpected": "failed",
+      "testcaseId": "20a5e321fc6a5cb2bfcd520acb8cda21e6925254",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/2ee8b8/20a5e321fc6a5cb2bfcd520acb8cda21e6925254.html",
+      "expect": ["2.5.3"]
+    },
+    {
+      "id": "act-2ee8b8-2d84f4a8",
+      "path": "act/2ee8b8/2d84f4a814eeb0765868126ab9ff8ce678101e01.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "2ee8b8",
+      "ruleName": "Visible label is part of accessible name",
+      "approved": false,
+      "actExpected": "failed",
+      "testcaseId": "2d84f4a814eeb0765868126ab9ff8ce678101e01",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/2ee8b8/2d84f4a814eeb0765868126ab9ff8ce678101e01.html",
+      "expect": ["2.5.3"]
+    },
+    {
+      "id": "act-2ee8b8-02f6608c",
+      "path": "act/2ee8b8/02f6608c4242efccba3ceeb8b73cc6b1255e362d.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "2ee8b8",
+      "ruleName": "Visible label is part of accessible name",
+      "approved": false,
+      "actExpected": "passed",
+      "testcaseId": "02f6608c4242efccba3ceeb8b73cc6b1255e362d",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/2ee8b8/02f6608c4242efccba3ceeb8b73cc6b1255e362d.html",
+      "mustNotFlag": ["2.5.3"]
+    },
+    {
+      "id": "act-2ee8b8-2c5fa101",
+      "path": "act/2ee8b8/2c5fa101415fbeeb8802044427d3f8762a63f1b1.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "2ee8b8",
+      "ruleName": "Visible label is part of accessible name",
+      "approved": false,
+      "actExpected": "passed",
+      "testcaseId": "2c5fa101415fbeeb8802044427d3f8762a63f1b1",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/2ee8b8/2c5fa101415fbeeb8802044427d3f8762a63f1b1.html",
+      "mustNotFlag": ["2.5.3"]
+    },
+    {
+      "id": "act-80af7b-0ec0e93e",
+      "path": "act/80af7b/0ec0e93e7f8ffca39e1eb58a4a8503f1bd4cb145.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "80af7b",
+      "ruleName": "Focusable element has no keyboard trap",
+      "approved": false,
+      "actExpected": "failed",
+      "testcaseId": "0ec0e93e7f8ffca39e1eb58a4a8503f1bd4cb145",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/80af7b/0ec0e93e7f8ffca39e1eb58a4a8503f1bd4cb145.html",
+      "expect": ["2.1.2"]
+    },
+    {
+      "id": "act-80af7b-62fd24e7",
+      "path": "act/80af7b/62fd24e73ea55f55ad45de392128a816a6f03526.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "80af7b",
+      "ruleName": "Focusable element has no keyboard trap",
+      "approved": false,
+      "actExpected": "failed",
+      "testcaseId": "62fd24e73ea55f55ad45de392128a816a6f03526",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/80af7b/62fd24e73ea55f55ad45de392128a816a6f03526.html",
+      "expect": ["2.1.2"]
+    },
+    {
+      "id": "act-80af7b-4b93a866",
+      "path": "act/80af7b/4b93a866e14ad4c9ed8efa13c080a1e05350fa2f.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "80af7b",
+      "ruleName": "Focusable element has no keyboard trap",
+      "approved": false,
+      "actExpected": "passed",
+      "testcaseId": "4b93a866e14ad4c9ed8efa13c080a1e05350fa2f",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/80af7b/4b93a866e14ad4c9ed8efa13c080a1e05350fa2f.html",
+      "mustNotFlag": ["2.1.2"]
+    },
+    {
+      "id": "act-80af7b-96eb4b26",
+      "path": "act/80af7b/96eb4b26010e8c598cb659108dbc34ca0abd82f9.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "80af7b",
+      "ruleName": "Focusable element has no keyboard trap",
+      "approved": false,
+      "actExpected": "passed",
+      "testcaseId": "96eb4b26010e8c598cb659108dbc34ca0abd82f9",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/80af7b/96eb4b26010e8c598cb659108dbc34ca0abd82f9.html",
+      "mustNotFlag": ["2.1.2"]
+    },
+    {
+      "id": "act-b49b2e-6000a70b",
+      "path": "act/b49b2e/6000a70ba2da9a828fa9c817ae6a0d2c092522fb.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "b49b2e",
+      "ruleName": "Heading is descriptive",
+      "approved": false,
+      "actExpected": "failed",
+      "testcaseId": "6000a70ba2da9a828fa9c817ae6a0d2c092522fb",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/b49b2e/6000a70ba2da9a828fa9c817ae6a0d2c092522fb.html",
+      "expect": ["2.4.6"]
+    },
+    {
+      "id": "act-b49b2e-14ecbd9d",
+      "path": "act/b49b2e/14ecbd9d655c833f5f9c5ee9563c472faee663c4.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "b49b2e",
+      "ruleName": "Heading is descriptive",
+      "approved": false,
+      "actExpected": "passed",
+      "testcaseId": "14ecbd9d655c833f5f9c5ee9563c472faee663c4",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/b49b2e/14ecbd9d655c833f5f9c5ee9563c472faee663c4.html",
+      "mustNotFlag": ["2.4.6"]
+    },
+    {
+      "id": "act-b5c3f8-47335293",
+      "path": "act/b5c3f8/473352935acf2463b14dbd8e38073e913eeb5c08.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "b5c3f8",
+      "ruleName": "HTML page has lang attribute",
+      "approved": true,
+      "actExpected": "failed",
+      "testcaseId": "473352935acf2463b14dbd8e38073e913eeb5c08",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/b5c3f8/473352935acf2463b14dbd8e38073e913eeb5c08.html",
+      "expect": ["3.1.1"]
+    },
+    {
+      "id": "act-b5c3f8-4ea02806",
+      "path": "act/b5c3f8/4ea0280617a1b71dcc327356484f8767919b0f40.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "b5c3f8",
+      "ruleName": "HTML page has lang attribute",
+      "approved": true,
+      "actExpected": "failed",
+      "testcaseId": "4ea0280617a1b71dcc327356484f8767919b0f40",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/b5c3f8/4ea0280617a1b71dcc327356484f8767919b0f40.html",
+      "expect": ["3.1.1"]
+    },
+    {
+      "id": "act-b5c3f8-0fac2692",
+      "path": "act/b5c3f8/0fac26928e2bf6b7db6c7f46a1e0ab50aaa8a7c1.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "b5c3f8",
+      "ruleName": "HTML page has lang attribute",
+      "approved": true,
+      "actExpected": "passed",
+      "testcaseId": "0fac26928e2bf6b7db6c7f46a1e0ab50aaa8a7c1",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/b5c3f8/0fac26928e2bf6b7db6c7f46a1e0ab50aaa8a7c1.html",
+      "mustNotFlag": ["3.1.1"]
+    },
+    {
+      "id": "act-23a2a8-496963cf",
+      "path": "act/23a2a8/496963cfd35d4873c010469c47c84d4358fba035.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "23a2a8",
+      "ruleName": "Image has non-empty accessible name",
+      "approved": true,
+      "actExpected": "failed",
+      "testcaseId": "496963cfd35d4873c010469c47c84d4358fba035",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/23a2a8/496963cfd35d4873c010469c47c84d4358fba035.html",
+      "expect": ["1.1.1"]
+    },
+    {
+      "id": "act-23a2a8-8006d154",
+      "path": "act/23a2a8/8006d1541dc71b93e6ec4d101a386e0043d1a521.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "23a2a8",
+      "ruleName": "Image has non-empty accessible name",
+      "approved": true,
+      "actExpected": "failed",
+      "testcaseId": "8006d1541dc71b93e6ec4d101a386e0043d1a521",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/23a2a8/8006d1541dc71b93e6ec4d101a386e0043d1a521.html",
+      "expect": ["1.1.1"]
+    },
+    {
+      "id": "act-23a2a8-13b86788",
+      "path": "act/23a2a8/13b8678881fba03e7465f82b5550abc5093f7968.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "23a2a8",
+      "ruleName": "Image has non-empty accessible name",
+      "approved": true,
+      "actExpected": "passed",
+      "testcaseId": "13b8678881fba03e7465f82b5550abc5093f7968",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/23a2a8/13b8678881fba03e7465f82b5550abc5093f7968.html",
+      "mustNotFlag": ["1.1.1"]
+    },
+    {
+      "id": "act-23a2a8-2f35ed62",
+      "path": "act/23a2a8/2f35ed62ed14afb6d9e8b886e95e846f0cfa0d2a.html",
+      "split": "held-out",
+      "source": "act-rules",
+      "ruleId": "23a2a8",
+      "ruleName": "Image has non-empty accessible name",
+      "approved": true,
+      "actExpected": "passed",
+      "testcaseId": "2f35ed62ed14afb6d9e8b886e95e846f0cfa0d2a",
+      "sourceUrl": "https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases/23a2a8/2f35ed62ed14afb6d9e8b886e95e846f0cfa0d2a.html",
+      "mustNotFlag": ["1.1.1"]
+    },
+    {
+      "id": "nav-bypass",
+      "path": "phase1/nav-bypass.html",
+      "expect": ["2.4.1"],
+      "split": "dev"
+    },
+    {
+      "id": "title-core-a",
+      "path": "phase1/title-core-a.html",
+      "expect": ["2.4.2"],
+      "split": "dev"
+    },
+    {
+      "id": "title-core-b",
+      "path": "phase1/title-core-b.html",
+      "expect": ["2.4.2"],
+      "split": "dev"
+    },
+    {
+      "id": "focus-none",
+      "path": "phase1/focus-none.html",
+      "expect": ["2.4.7"],
+      "split": "dev"
+    },
+    {
+      "id": "trap-pair",
+      "path": "phase1/trap-pair.html",
+      "expect": ["2.1.2"],
+      "split": "dev"
+    },
+    {
+      "id": "heading-hidden",
+      "path": "phase1/heading-hidden.html",
+      "expect": ["2.4.6"],
+      "split": "dev"
+    },
+    {
+      "id": "nav-bypass-good",
+      "path": "phase1/nav-bypass-good.html",
+      "mustNotFlag": ["2.4.1"],
+      "split": "dev"
+    },
+    {
+      "id": "float-header",
+      "path": "phase1/float-header.html",
+      "mustNotFlag": ["1.3.2"],
+      "split": "dev"
+    },
+    {
+      "id": "clipped-name",
+      "path": "phase1/clipped-name.html",
+      "mustNotFlag": ["2.5.3"],
+      "split": "dev"
+    },
+    {
+      "id": "role-none-img",
+      "path": "phase1/role-none-img.html",
+      "mustNotFlag": ["1.1.1"],
+      "split": "dev"
+    },
+    {
+      "id": "scroll-wide",
+      "path": "phase1/scroll-wide.html",
+      "mustNotFlag": ["3.2.1"],
+      "split": "dev"
+    },
+    {
+      "id": "heldout-nav",
+      "path": "phase1/heldout-nav.html",
+      "expect": ["2.4.1"],
+      "split": "held-out"
+    },
+    {
+      "id": "heldout-focus",
+      "path": "phase1/heldout-focus.html",
+      "expect": ["2.4.7"],
+      "split": "held-out"
+    },
+    {
+      "id": "heldout-cycle",
+      "path": "phase1/heldout-cycle.html",
+      "expect": ["2.1.2"],
+      "split": "held-out"
+    },
+    {
+      "id": "heldout-title-a",
+      "path": "phase1/heldout-title-a.html",
+      "expect": ["2.4.2"],
+      "split": "held-out"
+    },
+    {
+      "id": "heldout-title-b",
+      "path": "phase1/heldout-title-b.html",
+      "expect": ["2.4.2"],
+      "split": "held-out"
+    },
+    {
+      "id": "heldout-present",
+      "path": "phase1/heldout-present.html",
+      "mustNotFlag": ["1.1.1"],
+      "split": "held-out"
+    }
+  ]
+}

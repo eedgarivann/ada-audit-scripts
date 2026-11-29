@@ -137,8 +137,10 @@ const ORDER = (scopeSel) => {
       const c = cause(a, b);
       if (!c.causes.length && kind.includes('LEFT')) continue; // side-by-side without reorder CSS: wrapping/inline noise
       const key = c.container;
-      const g = inv.get(key) || { container: key, causes: new Set(), pairs: [], seq: false };
+      const g = inv.get(key) || { container: key, causes: new Set(), pairs: [], seq: false, vertical: false };
       c.causes.forEach((x) => g.causes.add(x));
+      // An inversion with no reorder CSS (ordinary wrapping) must not promote a same-line float.
+      if (kind.includes('ABOVE') && c.causes.length) g.vertical = true;
       if (g.pairs.length < 4) g.pairs.push(`"${a.text}" (DOM first) vs "${b.text}" (${kind})`);
       g.n = (g.n || 0) + 1;
       const seqCue =
@@ -154,7 +156,15 @@ const ORDER = (scopeSel) => {
   const groups = [...inv.values()].map((g) => ({
     ...g,
     causes: [...g.causes],
-    conf: g.causes.size && (g.seq || g.content) ? (g.seq ? 'high' : 'medium') : 'low',
+    // Same-line float:right in a header (logo on the right, title on the left) does not change
+    // meaning. Only vertical reorder, or a numbered sequence, is a 1.3.2 candidate.
+    conf:
+      g.causes.size &&
+      (g.seq || (g.content && g.vertical) || (g.content && g.causes.size && [...g.causes].some((x) => !/^float:right/.test(x))))
+        ? g.seq
+          ? 'high'
+          : 'medium'
+        : 'low',
   }));
   // layout tables (F49): data-less tables with side-by-side substantial cells
   const tables = [...root.querySelectorAll('table')].filter(
@@ -183,11 +193,104 @@ const BYPASS = (scopeSel) => {
   const heads = [...root.querySelectorAll('h1,h2,h3,h4,h5,h6,[role=heading]')].filter((h) => h.getClientRects().length);
   const h1 = heads.find((h) => h.tagName === 'H1' || h.getAttribute('aria-level') === '1');
   const navs = root.querySelectorAll('nav,[role=navigation]').length;
-  const contentStart = main || h1 || heads[0];
+  // Primary content starts at the first substantial text node. Banner lines above the
+  // navigation are shorter than this; a form-only page may not have one.
+  const ownText = (el) =>
+    [...el.childNodes]
+      .filter((n) => n.nodeType === 3)
+      .map((n) => n.textContent)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  let contentEl = null;
+  const textWalker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+  for (let e = textWalker.currentNode; e; e = textWalker.nextNode()) {
+    if (/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|OPTION)$/.test(e.tagName)) continue;
+    if (ownText(e).length >= 80 && !e.closest('a, button, nav, footer')) {
+      contentEl = e;
+      break;
+    }
+  }
+  // A repeated block is a compact link cluster (list, nav, or table of links) that sits
+  // before that content. A heading above the cluster does not bypass it. A heading after
+  // it, or a skip whose target is after it and does not wrap it, does (G1, H69).
+  const clusters = [];
+  for (const e of root.querySelectorAll('nav, [role=navigation], ul, ol, div, table, tbody')) {
+    if (e === root) continue;
+    const n = e.querySelectorAll('a[href]').length;
+    const childHasAll = [...e.children].some((c) => c.querySelectorAll && c.querySelectorAll('a[href]').length === n && n > 0);
+    if (n < 4 || childHasAll) continue;
+    // A region that contains several headings is the page body, not a repeated link block.
+    if (e.querySelectorAll('h1,h2,h3,h4,h5,h6,[role=heading]').length >= 2) continue;
+    if (contentEl && (e.contains(contentEl) || e.contains(contentEl.parentElement))) continue;
+    const first = e.querySelector('a[href]');
+    const at = first ? focusables.indexOf(first) : -1;
+    if (at < 0) continue;
+    clusters.push({ e, n, at });
+  }
+  const beforeContent = (el) => {
+    if (!contentEl || !el) return false;
+    return !!(contentEl.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING) && !el.contains(contentEl);
+  };
+  const follows = (earlier, later) => {
+    if (!earlier || !later) return false;
+    const pos = earlier.compareDocumentPosition(later);
+    return !!(pos & Node.DOCUMENT_POSITION_FOLLOWING) && !(pos & Node.DOCUMENT_POSITION_CONTAINED_BY);
+  };
+  // A cluster that sits after a heading, and that heading itself sits after an earlier
+  // link cluster, is inside the content. The preamble navigation is the cluster before
+  // the first such heading.
+  const insideContent = (cluster) =>
+    heads.some(
+      (h) =>
+        !h.closest('nav, [role=navigation]') &&
+        follows(h, cluster.e) &&
+        clusters.some((earlier) => earlier.e !== cluster.e && follows(earlier.e, h) && follows(h, cluster.e)),
+    );
+  const blocking = clusters.filter((c) => !insideContent(c) && (contentEl ? beforeContent(c.e) : c.at < 12));
+  const skipReEarly = /skip|jump|go to (main|content)|to content|main content|aller au contenu|saltar|ir al contenido|zum inhalt/i;
+  // display:none is not a mechanism. An off-screen link that appears on focus still is,
+  // but only if activating it actually moves focus (checked after this pass).
+  const skipTargets = [...root.querySelectorAll('a[href*="#"]')]
+    .filter((a) => skipReEarly.test(a.innerText + ' ' + (a.getAttribute('aria-label') || '')))
+    .filter((a) => {
+      const cs = getComputedStyle(a);
+      return cs.display !== 'none' && cs.visibility !== 'hidden';
+    })
+    .map((a) => {
+      const id = decodeURIComponent((a.getAttribute('href') || '').split('#')[1] || '');
+      return id && (document.getElementById(id) || document.getElementsByName(id)[0]);
+    })
+    .filter(Boolean);
+  const headingAfter = (cluster) =>
+    heads.some((h) => {
+      if (!(cluster.e.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING) || cluster.e.contains(h)) return false;
+      if (h.closest('nav, [role=navigation]')) return false;
+      if (contentEl && contentEl.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING && !h.contains(contentEl)) return false;
+      return true;
+    });
+  const skipAfter = (cluster) =>
+    skipTargets.some(
+      (t) => cluster.e.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING && !cluster.e.contains(t) && !t.contains(cluster.e),
+    );
+  const unbypassed = blocking.filter((c) => !headingAfter(c) && !skipAfter(c));
+  const skipDependent = blocking.filter((c) => !headingAfter(c) && skipAfter(c));
+  const navEl = (unbypassed[0] || blocking[0] || clusters[0]) ?? null;
+  const afterNav = (el) =>
+    !navEl || (!!el && navEl.e.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING && !navEl.e.contains(el));
+  const contentHeading = heads.find((h) => afterNav(h) && !h.closest('nav, [role=navigation]'));
+  const mainPastNav = main && (afterNav(main) || (contentHeading && main.contains(contentHeading))) ? main : null;
+  // A heading that sits above the navigation does not bypass that navigation.
+  const contentStart = mainPastNav || contentHeading || contentEl;
   const before = contentStart
-    ? focusables.filter((f) => f.compareDocumentPosition(contentStart) & Node.DOCUMENT_POSITION_FOLLOWING && !contentStart.contains(f))
-        .length
-    : null;
+    ? focusables.filter(
+        (f) =>
+          (navEl && navEl.e.contains(f)) ||
+          (f.compareDocumentPosition(contentStart) & Node.DOCUMENT_POSITION_FOLLOWING && !contentStart.contains(f)),
+      ).length
+    : navEl
+      ? focusables.filter((f) => navEl.e.contains(f)).length
+      : null;
   const skipRe = /skip|jump|go to (main|content)|to content|main content|aller au contenu|saltar|ir al contenido|zum inhalt/i;
   const allSkips = [...root.querySelectorAll('a[href*="#"]')]
     .filter(
@@ -210,10 +313,14 @@ const BYPASS = (scopeSel) => {
     });
   return {
     focusables: focusables.length,
-    main: !!main,
+    main: !!mainPastNav,
     headings: heads.length,
     h1: !!h1,
     navs,
+    navLinks: navEl ? navEl.n : 0,
+    unbypassed: unbypassed.length,
+    skipDependent: skipDependent.length,
+    contentHeading: !!contentHeading || !!contentEl,
     before,
     skips: allSkips,
     lms: root.querySelectorAll('header,nav,main,footer,aside,[role]').length,
@@ -418,8 +525,8 @@ for (const url of urls)
       await sk.browser.close().catch(() => {});
       ev.skipTest = skipTest;
       ev.firstStops = firstStops;
-      const repeated = by.before === null ? by.focusables : by.before;
-      const fallback = by.main || by.headings > 0;
+      const repeated = by.before === null ? 0 : by.before;
+      const pastNav = !!(by.contentHeading || by.main);
       lines.push(
         `bypass facts: focusables=${by.focusables} before-content=${by.before ?? 'unknown (no main/heading)'} main=${by.main} headings=${by.headings} h1=${by.h1} nav=${by.navs} skip-links-in-DOM=${by.skips.length}`,
       );
@@ -445,16 +552,16 @@ for (const url of urls)
         );
       }
       const skipOK = skipTest && skipTest.works;
-      if (!skipOK && repeated >= 3 && !modalOpen) {
-        if (!fallback)
-          flags.push(
-            `BYPASS-NONE(2.4.1,high)\t${repeated} focusable(s) before the content and no working skip link, main landmark or headings`,
-          );
-        else if (!(consentSkipped && by.skips.length))
-          flags.push(
-            `BYPASS-WEAK(advisory,low)\t${repeated} focusable(s) before the content; no working skip link (landmarks/headings exist, which can satisfy 2.4.1; a skip link still helps keyboard users)`,
-          );
-      }
+      // 2.4.1: a heading above the navigation does not bypass it. Fail when a link cluster
+      // before the primary content has neither a heading after it nor a skip target after it (G1, H69).
+      if ((by.unbypassed > 0 || (by.skipDependent > 0 && !skipOK)) && repeated >= 3 && !modalOpen)
+        flags.push(
+          `BYPASS-NONE(2.4.1,high)\t${repeated} focusable(s) before the content, and a repeated link block has no skip link or heading after it`,
+        );
+      else if (!skipOK && repeated >= 3 && pastNav && !modalOpen && !(consentSkipped && by.skips.length))
+        flags.push(
+          `BYPASS-WEAK(advisory,low)\t${repeated} focusable(s) before the content; no working skip link (a heading or main landmark after the block can satisfy 2.4.1)`,
+        );
       if (blockedWrites.length) lines.push(`blocked writes: ${blockedWrites.join(' | ')}`);
     } catch (e) {
       flags.push(`ERROR\t${e.message.split('\n')[0]}`);

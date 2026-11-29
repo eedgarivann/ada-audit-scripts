@@ -2,6 +2,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
+import { settlePlan, waitForSettle } from './settle.mjs';
 
 export const VIEWPORTS = { mobile: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } };
 
@@ -79,8 +80,68 @@ export async function safePage(args = {}, vp = VIEWPORTS.desktop, ctxOpts = {}) 
 const NAV_TIMEOUT = Number(process.env.ADA_NAV_TIMEOUT || 90000);
 const NAV_RETRIES = Number(process.env.ADA_NAV_RETRIES ?? 2);
 const SETTLE = Number(process.env.ADA_SETTLE || 1500);
-// open: networkidle first, then load; retries transient network errors (DNS, reset, 5xx-induced aborts) with backoff.
-export async function open(page, url, { settle = SETTLE } = {}) {
+
+async function noteBotChallenge(page, url) {
+  const blocked = await page
+    .evaluate(() =>
+      /request could not be satisfied|just a moment|attention required|access denied|verify you are (a )?human|are you a robot|checking your browser/i.test(
+        document.title + ' ' + (document.body?.innerText || '').slice(0, 400),
+      ),
+    )
+    .catch(() => false);
+  if (blocked) {
+    page.botChallenge = true;
+    console.warn(`WARNING: ${url} looks like a bot-challenge or block page; discard this output (do not report it)`);
+  }
+}
+
+/**
+ * Settle open: domcontentloaded, a short network-quiet race, then a DOM-mutation quiet window.
+ * One retry uses waitUntil "load" with the same budget. A timeout does not start a second full-length wait.
+ */
+export async function openSettled(page, url, { settleCapMs, quietMs } = {}) {
+  const explicit = Number(process.env.ADA_NAV_TIMEOUT || 0) || null;
+  const plan = settlePlan({
+    engine: process.env.ADA_ENGINE || 'chromium',
+    explicitMs: explicit,
+    settleCapMs: settleCapMs || Number(process.env.ADA_SETTLE_CAP || 4000),
+    quietMs: quietMs || Number(process.env.ADA_SETTLE_QUIET || 200),
+  });
+  const t0 = Date.now();
+  let lastErr = null;
+  let navigated = false;
+  for (let attempt = 0; attempt < 2 && !navigated; attempt++) {
+    const waitUntil = attempt === 0 ? plan.firstWait : plan.retryWait;
+    try {
+      await page.goto(url, { waitUntil, timeout: plan.gotoTimeout });
+      navigated = true;
+      lastErr = null;
+    } catch (e) {
+      lastErr = e;
+      if (attempt === 0 && !/Timeout/i.test(e.message || '')) {
+        console.warn(`retry 1/1 ${url}: ${e.message.split('\n')[0]}`);
+        await sleep(500);
+      }
+    }
+  }
+  if (!navigated && lastErr) console.warn(`WARNING: could not load ${url}: ${lastErr.message.split('\n')[0]}`);
+  await Promise.race([page.waitForLoadState('networkidle').catch(() => {}), sleep(plan.networkQuietMs)]);
+  const settle = await waitForSettle(page, { quietMs: plan.quietMs, capMs: plan.settleCapMs }).catch((e) => ({
+    quiet: false,
+    capped: true,
+    elapsed: 0,
+    error: e.message,
+  }));
+  page.settleInfo = { ...settle, strategy: 'settle', engine: plan.engine, navMs: Date.now() - t0, gotoTimeout: plan.gotoTimeout };
+  await noteBotChallenge(page, url);
+  return page.settleInfo;
+}
+
+// open: legacy networkidle path unless ADA_OPEN_STRATEGY=settle or {strategy:'settle'}.
+// The legacy path is what direct v4 script invocations keep. `ada-audit run` sets the settle strategy.
+export async function open(page, url, { settle = SETTLE, strategy } = {}) {
+  const mode = strategy || process.env.ADA_OPEN_STRATEGY || 'legacy';
+  if (mode === 'settle') return openSettled(page, url);
   let lastErr;
   for (let attempt = 0; attempt <= NAV_RETRIES; attempt++) {
     try {
@@ -102,18 +163,7 @@ export async function open(page, url, { settle = SETTLE } = {}) {
   }
   if (lastErr) console.warn(`WARNING: could not load ${url}: ${lastErr.message.split('\n')[0]}`);
   await sleep(settle);
-  // bot-challenge / CDN block pages are not the site: warn so the output is discarded, never reported
-  const blocked = await page
-    .evaluate(() =>
-      /request could not be satisfied|just a moment|attention required|access denied|verify you are (a )?human|are you a robot|checking your browser/i.test(
-        document.title + ' ' + (document.body?.innerText || '').slice(0, 400),
-      ),
-    )
-    .catch(() => false);
-  if (blocked) {
-    page.botChallenge = true;
-    console.warn(`WARNING: ${url} looks like a bot-challenge or block page; discard this output (do not report it)`);
-  }
+  await noteBotChallenge(page, url);
 }
 
 export async function scrollThrough(page) {

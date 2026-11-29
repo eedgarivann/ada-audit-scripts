@@ -1,3 +1,4 @@
 node_modules/
 audit-output/
 *.log
+bench/last-run.json

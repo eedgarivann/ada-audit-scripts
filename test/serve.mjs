@@ -14,7 +14,21 @@ http
       res.writeHead(404);
       return res.end('not found');
     }
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    const type =
+      {
+        '.html': 'text/html; charset=utf-8',
+        '.css': 'text/css; charset=utf-8',
+        '.js': 'text/javascript; charset=utf-8',
+        '.mjs': 'text/javascript; charset=utf-8',
+        '.json': 'application/json',
+        '.png': 'image/png',
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.gif': 'image/gif',
+        '.svg': 'image/svg+xml',
+        '.webp': 'image/webp',
+      }[path.extname(p).toLowerCase()] || 'application/octet-stream';
+    res.writeHead(200, { 'content-type': type });
     res.end(fs.readFileSync(p));
   })
   .listen(PORT, '127.0.0.1', () => console.log('journey test site on', PORT));

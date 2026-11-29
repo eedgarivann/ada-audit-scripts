@@ -1,6 +1,6 @@
 /** ada-audit-scripts public API (ESM). Findings are candidates, never a conformance claim. Schema: schema/findings.schema.json. */
 export type Severity = 'blocker' | 'critical' | 'serious' | 'moderate' | 'minor';
-export type Confidence = 'automated-certain' | 'needs-review' | 'inferred';
+export type Confidence = 'verified' | 'automated-certain' | 'needs-review' | 'inferred';
 export type Kind = 'failure' | 'best-practice' | 'aaa' | 'advisory' | 'not-tested' | 'other-risk';
 export type Plan = 'fix-now' | 'fix-next' | 'monitor';
 export type Effort = 'low' | 'medium' | 'high';
@@ -64,6 +64,8 @@ export interface Finding {
   impact: { who: string; personas: string[]; simulatedOutcomes: string[] };
   howFound: string[];
   methods?: Method[];
+  /** How often this barrier type shows up in public complaint and scan data. A triage aid, not legal advice. */
+  litigationPriority?: 'high' | 'medium' | 'low';
   rules: string[];
   tools: string[];
   locations: Location[];
@@ -219,7 +221,7 @@ export function writePdf(
   opts?: { platform?: Platform | null; paper?: Paper; file?: string },
 ): Promise<string>;
 export const FORMATS: Record<Format, string>;
-export const SCHEMA_VERSION: '1.1.0';
+export const SCHEMA_VERSION: '1.2.0';
 export const RULES: Rule[];
 export const REMEDIES: Record<string, Remedy>;
 export const SC: Record<string, [string, 'A' | 'AA' | 'AAA', string]>;

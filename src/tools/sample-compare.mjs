@@ -52,8 +52,10 @@ for (const url of urls) {
           return h;
         }
       };
-      const h1 =
-        [...document.querySelectorAll('h1,[role=heading][aria-level="1"]')].map((h) => h.innerText.trim()).filter(Boolean)[0] || '';
+      const headings = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6,[role=heading]')]
+        .map((h) => h.innerText.trim().replace(/\s+/g, ' '))
+        .filter(Boolean);
+      const h1 = headings[0] || '';
       const navs = [...document.querySelectorAll('nav,[role=navigation]')];
       const navLinks = (
         navs.length ? navs.flatMap((n) => [...n.querySelectorAll('a[href]')]) : [...document.querySelectorAll('a[href]')].slice(0, 15)
@@ -106,6 +108,7 @@ for (const url of urls) {
       return {
         title: document.title.trim(),
         h1,
+        headings,
         navLinks: dedupe(navLinks.filter(notSelf)),
         comps: comps.filter(notSelf),
         help,
@@ -136,6 +139,39 @@ data.forEach((d) => {
   else if (/^(untitled|home|page|document|index|new page)\b/i.test(t) && !/home|index|^$/i.test(new URL(d.url).pathname.split('/').pop()))
     flag('GENERIC-TITLE', `"${t}" ${d.url}`);
 });
+// F25: several pages share a title once bracketed annotations are removed, and that
+// shared title does not name anything in the page's headings. A shared site name is fine
+// when a heading still uses one of its topic words (the title identifies the page).
+const TITLE_STOP = new Set(['welcome', 'hello', 'home', 'page', 'site', 'website', 'online', 'official']);
+const topicWords = (title) =>
+  title
+    .replace(/\[[^\]]*\]/g, ' ')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 4 && !TITLE_STOP.has(w));
+const byCore = new Map();
+data.forEach((d) => {
+  const bare = d.title
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+  if (!bare) return;
+  byCore.set(bare, [...(byCore.get(bare) || []), d]);
+});
+for (const [bare, group] of byCore) {
+  const distinct = new Set(group.map((d) => d.title.trim().toLowerCase()));
+  if (group.length < 2 || distinct.size < 2) continue;
+  group.forEach((d) => {
+    const words = topicWords(d.title);
+    const heads = (d.headings || [d.h1]).join(' ').toLowerCase();
+    if (!words.length || words.some((w) => heads.includes(w))) return;
+    flag(
+      'TITLE-NOT-IDENTIFYING',
+      `"${d.title}" ${d.url} shares "${bare}" with ${group.length} pages and none of its topic words appear in the headings (2.4.2)`,
+    );
+  });
+}
 // 3.2.3 nav order
 out.push('## Navigation (3.2.3)');
 const seqs = data.map((d) => d.navLinks.map((l) => l.key));

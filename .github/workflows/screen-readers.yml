@@ -84,7 +84,7 @@ jobs:
       - run: node bin/ada-audit.mjs validate bench-out/findings.json
       - name: Score against the W3C answer key
         run: |
-          node scripts/bench-bad.mjs bench-out/findings.json --out bench-out/bench.md
+          node scripts/bench-bad.mjs bench-out/findings.json --out bench-out/bench.md --min-recall 0.42
           cat bench-out/bench.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()

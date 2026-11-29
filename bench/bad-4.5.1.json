@@ -1,0 +1,78 @@
+{
+  "measuredAt": "2026-11-29",
+  "tool": "4.5.1",
+  "comparedWith": "bench/bad-4.5.0.json",
+  "method": "Live read-only ada-audit of https://www.w3.org/WAI/demos/bad/ (default tools, widths 390 and 1440, no real screen reader, no manual pass). Same answer keys as the 4.5.0 run: A/AA, 4.1.1 excluded. Home, news, and tickets use the 18 criteria in bench/bad-home-answer-key.json. Survey adds 2.4.3 (19). An SC counts when a failure on that before URL cites it.",
+  "previous": {
+    "tool": "4.5.0",
+    "measuredAt": "2026-11-28",
+    "home": "16/18",
+    "homeMisses": ["2.4.1", "2.4.2"],
+    "axeOnly": "7/18",
+    "afterHomeFailureGroups": 4,
+    "afterHomeFalsePositiveCandidates": ["1.3.2", "3.2.1"],
+    "news": "15/18",
+    "tickets": "14/18",
+    "survey": "15/19",
+    "fourPagePairs": "60/73"
+  },
+  "home": {
+    "scriptsOnly": {
+      "hits": 18,
+      "of": 18,
+      "recall": 1,
+      "misses": [],
+      "deltaVs450": "+2 (2.4.1 and 2.4.2 now hit)"
+    },
+    "axeOnly": { "hits": 8, "of": 18, "recall": 0.444, "deltaVs450": "+1" },
+    "finalReport": {
+      "hits": 18,
+      "of": 18,
+      "recall": 1,
+      "note": "4.5.1 has no separate manual or agent pass. The findings document is the final report, so final-report recall equals scripts-only recall on this run."
+    },
+    "afterPageFlags": [
+      { "title": "Touch targets too small or too close", "sc": ["2.5.8"], "kind": "wcag22-not-in-2012-key" },
+      { "title": "Page scrolls sideways at 320 px", "sc": ["1.4.10"], "kind": "wcag22-not-in-2012-key" }
+    ],
+    "afterPageNote": "The 4.5.0 false-positive candidates on the fixed home page (1.3.2 reading order from float:right, and 3.2.1 focus-scroll) are not flagged on this run. The two remaining groups are WCAG 2.2 criteria the 2012 after page was not built for."
+  },
+  "otherPages": {
+    "news": {
+      "scripts": "17/18",
+      "previous": "15/18",
+      "misses": ["1.4.3"],
+      "afterFlags": [
+        { "sc": ["2.5.8"], "kind": "wcag22-not-in-2012-key" },
+        { "sc": ["2.4.7"], "title": "Focus moves to an off-screen item", "kind": "wcag20-candidate" },
+        { "sc": ["1.4.10"], "kind": "wcag22-not-in-2012-key" },
+        { "sc": ["2.1.1"], "title": "Control does not respond to its keyboard key", "kind": "wcag20-candidate" }
+      ]
+    },
+    "tickets": {
+      "scripts": "16/18",
+      "previous": "14/18",
+      "misses": ["1.4.1", "2.4.6"],
+      "afterFlags": [
+        { "sc": ["2.5.8"], "kind": "wcag22-not-in-2012-key" },
+        { "sc": ["1.4.10"], "kind": "wcag22-not-in-2012-key" },
+        { "sc": ["2.1.1"], "kind": "wcag20-candidate" }
+      ]
+    },
+    "survey": {
+      "scripts": "17/19",
+      "previous": "15/19",
+      "misses": ["1.4.1", "1.4.3"],
+      "afterFlags": [
+        { "sc": ["2.5.8"], "kind": "wcag22-not-in-2012-key" },
+        { "sc": ["1.3.5"], "title": "Personal-data field missing autocomplete", "kind": "wcag21-not-in-2012-key" },
+        { "sc": ["1.4.10"], "kind": "wcag22-not-in-2012-key" },
+        { "sc": ["2.1.1"], "kind": "wcag20-candidate" },
+        { "sc": ["1.4.1"], "title": "Label colour differs", "kind": "wcag20-candidate" }
+      ]
+    },
+    "fourPagePairs": "68/73",
+    "previousFourPagePairs": "60/73",
+    "note": "No before-page criterion that 4.5.0 hit was missed on this run. 2.4.1 and 2.4.2, missed on every before page in 4.5.0, now hit on all four. Remaining misses are the same ones 4.5.0 already missed besides those two. After-page 1.3.2 and 3.2.1 false-positive candidates from 4.5.0 are gone. After-page group counts fell (home 4 to 2, news 6 to 4, tickets 5 to 3, survey 8 to 5). The 4.5.0 writeup already listed 2.1.1, 2.4.7, and 1.4.1 among after-page candidates; this run still flags some of those. 1.3.5 on the after survey page is WCAG 2.1 and was not in the 2012 key."
+  }
+}

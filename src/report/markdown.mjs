@@ -1,12 +1,13 @@
 // Markdown report: executive summary -> fix plan -> table -> per-finding cards -> journeys -> non-failures -> manual checklist -> scope.
 import path from 'node:path';
-import { executiveSummary, keyScreenshot, methodsSentence, notTestedFor, realSrRows, shortUrl } from './guidance.mjs';
+import { citedBarriers, executiveSummary, keyScreenshot, methodsSentence, notTestedFor, realSrRows, shortUrl } from './guidance.mjs';
 
 export const PLAN_LABEL = { 'fix-now': 'Fix now', 'fix-next': 'Fix next', monitor: 'Monitor' };
 export const CONF_LABEL = {
   'automated-certain': 'Automated: certain',
   'needs-review': 'Needs human review',
   inferred: 'Inferred (unconfirmed cue)',
+  verified: 'Verified (a second method agreed)',
 };
 export const KIND_LABEL = {
   failure: 'WCAG A/AA failure (candidate)',
@@ -73,6 +74,19 @@ export function renderMarkdown(doc, { outDir = '.', platform = null, maxLocation
       '_Critical journeys were not named, so every audited page is treated as part of a critical journey. Pass `--journey` or a config file to sharpen priorities._',
       '',
     );
+
+  const cited = citedBarriers(doc);
+  if (cited.length) {
+    L.push('## 1a. Most-cited barriers', '');
+    L.push(
+      'These are the barrier types public accessibility guidance and large-scale scans mention most often (contrast, text alternatives, labels, keyboard, names). The list is a fix-first aid for this run. It is not legal advice and it does not predict a complaint.',
+      '',
+    );
+    L.push('| Barrier | WCAG | Places | How to verify |', '|---|---|---|---|');
+    for (const c of cited) L.push(`| ${esc(c.title)} | ${c.sc || '—'} | ${c.count} | ${esc(c.verify)} |`);
+    L.push('');
+  }
+  if (doc.run.incomplete?.banner) L.push(`> **${doc.run.incomplete.banner}**`, '');
 
   L.push('## 2. Fix plan', '');
   const quick = failures.filter((f) => f.priority.quickWin).slice(0, 8);

@@ -1,6 +1,6 @@
 # Security policy
 
-Supported version: latest tagged release (currently 4.2.x). Dependencies are pinned; update them with tests, not an unreviewed lockfile bump.
+Supported version: the latest tagged release. Dependencies are pinned; update them with tests, not an unreviewed lockfile bump. Dependabot opens weekly update PRs for npm and GitHub Actions. `npm audit --omit=dev` runs in CI as a report; it does not fail the build.
 
 ## Report a vulnerability privately
 Use [GitHub private vulnerability reporting](https://github.com/eedgarivann/ada-audit-scripts/security/advisories/new). Do not open a public issue with an exploit, credential, private URL or a site's audit output. If private reporting is unavailable, open a public issue asking for a private channel without including details.

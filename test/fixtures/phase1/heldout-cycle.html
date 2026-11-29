@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Switch – Market board</title>
+<style>body{color:#1a1a1a;background:#fff;font:16px/1.5 system-ui,sans-serif}:focus-visible{outline:3px solid #1a5fb4}</style></head>
+<body>
+<main>
+  <h1>Switch</h1>
+  <a href="help.html">Back to the board</a>
+  <button type="button" id="p">Red</button>
+  <button type="button" id="q">Blue</button>
+</main>
+<script>
+document.getElementById('p').addEventListener('blur', () => document.getElementById('q').focus());
+document.getElementById('q').addEventListener('blur', () => document.getElementById('p').focus());
+</script>
+</body>
+</html>

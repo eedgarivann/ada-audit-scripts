@@ -7,6 +7,20 @@ import { parseArgs } from 'node:util';
 import { createRequire } from 'node:module';
 import { TOOLS, toolByName } from '../tools/registry.mjs';
 import { startBrowser, pool, runJob, mergeShard, defaultConcurrency } from '../core/runner.mjs';
+import {
+  loadState,
+  emptyState,
+  saveStateAtomic,
+  shouldSkip,
+  markUnit,
+  chunkJobs,
+  isBrowserCrash,
+  incompleteBanner,
+  writeHeartbeat,
+  writeChunk,
+} from '../core/checkpoint.mjs';
+import { ENGINE_BUDGET_MS } from '../core/settle.mjs';
+import { writeEvidenceRecord } from '../record/evidence.mjs';
 import { buildDocument } from '../findings/document.mjs';
 import { writeAllReports, FORMATS, PAPER } from '../report/index.mjs';
 import { validateDocument } from '../findings/validate.mjs';
@@ -51,8 +65,11 @@ Options:
   --format <list>          json,md,html,pdf,sarif,csv (default json,md,html,pdf)
   --paper <a4|letter>      PDF page size (default a4)
   --concurrency <n>        parallel tool jobs (default ${defaultConcurrency()})
-  --timeout <ms>           per navigation (default 90000);  --job-timeout <ms> per tool job (default 600000)
+  --timeout <ms>           per navigation (default: 45s Chromium, 60s Firefox, 45s WebKit)
+  --job-timeout <ms>       per tool job (default 600000)
   --retries <n>            navigation retries (default 2); a crashed job is retried once
+  --resume                 continue a run in --out: skip finished units (run-state.json)
+  --chunk <n>              write results after every n jobs (default 8)
   --fail-on <severity>     exit 1 if a WCAG failure at/above blocker|critical|serious|moderate|minor is found
   --channel chrome         use installed Chrome instead of bundled Chromium
   -q, --quiet              less output;  -h, --help;  -v, --version
@@ -80,6 +97,8 @@ const OPTIONS = {
   timeout: { type: 'string' },
   'job-timeout': { type: 'string' },
   retries: { type: 'string' },
+  resume: { type: 'boolean' },
+  chunk: { type: 'string' },
   'fail-on': { type: 'string' },
   channel: { type: 'string' },
   json: { type: 'boolean' },
@@ -146,8 +165,11 @@ export function resolveOptions(values, positionals) {
     formats: list(values.format || cfg.formats || 'json,md,html,pdf'),
     paper: String(values.paper || cfg.paper || 'a4').toLowerCase(),
     concurrency: Number(values.concurrency || cfg.concurrency || defaultConcurrency()),
+    navTimeoutExplicit: values.timeout != null || cfg.timeouts?.navigation != null,
     navTimeout: Number(values.timeout || cfg.timeouts?.navigation || 90000),
     jobTimeout: Number(values['job-timeout'] || cfg.timeouts?.job || 600000),
+    resume: !!(values.resume ?? cfg.resume),
+    chunkSize: values.chunk != null || cfg.chunk != null ? Number(values.chunk ?? cfg.chunk) : 8,
     retries: Number(values.retries ?? cfg.retries ?? 2),
     failOn: values['fail-on'] || cfg.failOn || null,
     channel: values.channel || cfg.channel || null,
@@ -166,6 +188,7 @@ export function resolveOptions(values, positionals) {
   int(o.navTimeout, 1000, 600000, '--timeout (ms)');
   int(o.jobTimeout, 10000, 7200000, '--job-timeout (ms)');
   int(o.retries, 0, 10, '--retries');
+  int(o.chunkSize, 0, 500, '--chunk');
   const want = values.tools || cfg.tools;
   const tools =
     !want || want === 'default'
@@ -225,7 +248,16 @@ export function planJobs(o) {
     }
   }
   // Long jobs first (journeys, sr-transcript) so the pool's tail is short.
-  const weight = { journeys: 5, 'sr-transcript': 3, 'context-change': 3, 'tab-walk': 2, forms: 2 };
+  const weight = {
+    journeys: 5,
+    'keyboard-journey': 4,
+    'contrast-pixels': 4,
+    'sr-transcript': 3,
+    'context-change': 3,
+    'tab-walk': 2,
+    'ax-tree': 2,
+    forms: 2,
+  };
   return jobs.sort((a, b) => (weight[b.tool] || 1) - (weight[a.tool] || 1));
 }
 
@@ -244,45 +276,94 @@ const nowIso = () =>
 export async function run(o, log = console.error) {
   if (!o.urls.length) throw new UsageError('give at least one URL (positional, --urls or config "urls")');
   fs.mkdirSync(o.out, { recursive: true });
-  // Re-running into the same folder: clear the previous run's raw tool output so old candidates never leak into this report.
-  if (fs.existsSync(path.join(o.out, 'run.json')))
-    for (const d of [...new Set(TOOLS.map((t) => t.dir)), 'logs', '.shards'])
+  // A fresh run clears the previous raw output. --resume keeps finished evidence and skips those units.
+  if (!o.resume && fs.existsSync(path.join(o.out, 'run.json')))
+    for (const d of [...new Set(TOOLS.map((t) => t.dir)), 'logs', '.shards', 'chunks'])
       fs.rmSync(path.join(o.out, d), { recursive: true, force: true });
-  const startedAt = nowIso();
+  const startedAt = o.resume && fs.existsSync(path.join(o.out, 'run-state.json')) ? loadState(o.out).startedAt || nowIso() : nowIso();
   const t0 = Date.now();
   const jobs = planJobs(o);
+  const state = o.resume ? loadState(o.out) : emptyState({ startedAt });
+  state.startedAt = state.startedAt || startedAt;
+  const kept = [];
+  const pending = [];
+  for (const j of jobs) {
+    if (o.resume && shouldSkip(state, j, VERSION)) kept.push(j);
+    else pending.push(j);
+  }
   if (!o.quiet)
     log(
-      `ada-audit ${VERSION}: ${o.urls.length} page(s), ${o.tools.length} tool(s), ${jobs.length} job(s), concurrency ${o.concurrency}, read-only`,
+      `ada-audit ${VERSION}: ${o.urls.length} page(s), ${o.tools.length} tool(s), ${jobs.length} job(s)${kept.length ? `, resuming (${kept.length} done)` : ''}, concurrency ${o.concurrency}, read-only`,
     );
-  const browser = await startBrowser({ channel: o.channel });
-  const env = { ADA_BROWSER_WS: browser.wsEndpoint, ADA_NAV_TIMEOUT: String(o.navTimeout), ADA_NAV_RETRIES: String(o.retries) };
-  let results;
+  const navTimeout = o.navTimeoutExplicit ? o.navTimeout : ENGINE_BUDGET_MS.chromium;
+  const env = {
+    ADA_NAV_TIMEOUT: String(navTimeout),
+    ADA_NAV_RETRIES: String(o.retries),
+    ADA_OPEN_STRATEGY: 'settle',
+    ADA_ENGINE: 'chromium',
+  };
+  const results = [];
+  let browser = null;
+  let restarting = Promise.resolve();
   try {
-    results = await pool(jobs, o.concurrency, async (j) => {
-      const r = await runJob(j, { env, timeoutMs: o.jobTimeout, retries: 1 });
-      if (!o.quiet)
-        log(
-          `${r.ok ? 'ok  ' : 'FAIL'} ${j.id} ${(r.ms / 1000).toFixed(1)}s${r.attempts > 1 ? ` (${r.attempts} attempts)` : ''}${r.ok ? '' : '\n' + r.tail}`,
-        );
-      return r;
-    });
+    if (pending.length) {
+      browser = await startBrowser({ channel: o.channel });
+      env.ADA_BROWSER_WS = browser.wsEndpoint;
+    }
+    const chunks = chunkJobs(pending, o.chunkSize);
+    for (let ci = 0; ci < chunks.length; ci++) {
+      const part = await pool(chunks[ci], o.concurrency, async (j) => {
+        let r = await runJob(j, { env, timeoutMs: o.jobTimeout, retries: 1 });
+        if (!r.ok && isBrowserCrash(r.tail + r.code)) {
+          restarting = restarting.then(async () => {
+            await browser?.close();
+            browser = await startBrowser({ channel: o.channel });
+            env.ADA_BROWSER_WS = browser.wsEndpoint;
+          });
+          await restarting;
+          r = await runJob(j, { env, timeoutMs: o.jobTimeout, retries: 0 });
+        }
+        markUnit(state, j, VERSION, {
+          status: r.ok ? 'complete' : 'failed',
+          evidence: j.logFile,
+          engine: 'chromium',
+          finishedAt: nowIso(),
+        });
+        saveStateAtomic(o.out, state);
+        const done = Object.values(state.units).filter((u) => u.status === 'complete').length;
+        writeHeartbeat(o.out, { job: j.id, ok: r.ok, done, total: jobs.length });
+        if (!o.quiet)
+          log(
+            `${r.ok ? 'ok  ' : 'FAIL'} ${j.id} ${(r.ms / 1000).toFixed(1)}s${r.attempts > 1 ? ` (${r.attempts} attempts)` : ''}${r.ok ? '' : '\n' + r.tail}`,
+          );
+        return r;
+      });
+      results.push(...part);
+      writeChunk(
+        o.out,
+        ci,
+        part.map((r) => ({ id: r.id, tool: r.tool, ok: r.ok, code: r.code, ms: r.ms, attempts: r.attempts })),
+      );
+    }
   } finally {
-    await browser.close();
+    await browser?.close();
   }
-  for (const j of jobs) if (j.shard) mergeShard(j.shard, o.out);
+  for (const j of pending) if (j.shard) mergeShard(j.shard, o.out);
   fs.rmSync(path.join(o.out, '.shards'), { recursive: true, force: true });
   const finishedAt = nowIso();
+  const completed = kept.length + results.filter((r) => r.ok).length;
+  const banner = incompleteBanner(completed, jobs.length);
   const runMeta = {
     startedAt,
     finishedAt,
     pages: o.urls,
-    // Only tools that actually completed at least one job are listed as run.
-    tools: o.tools.filter((t) => results.some((r) => r.tool === t.name && r.ok)).map((t) => t.name),
+    tools: o.tools.filter((t) => kept.some((j) => j.tool === t.name) || results.some((r) => r.tool === t.name && r.ok)).map((t) => t.name),
     widths: o.widths,
+    engines: ['chromium'],
     versions: versions(),
     readOnly: true,
     platform: o.platform,
+    ...(banner ? { incomplete: { completed, total: jobs.length, banner } } : {}),
   };
   fs.writeFileSync(
     path.join(o.out, 'run.json'),
@@ -292,24 +373,47 @@ export async function run(o, log = console.error) {
         journeys: o.journeys,
         wallMs: Date.now() - t0,
         concurrency: o.concurrency,
-        jobs: results.map((r) => ({ id: r.id, tool: r.tool, ok: r.ok, code: r.code, ms: r.ms, attempts: r.attempts })),
+        navTimeout,
+        openStrategy: 'settle',
+        jobs: [
+          ...kept.map((j) => ({ id: j.id, tool: j.tool, ok: true, resumed: true })),
+          ...results.map((r) => ({ id: r.id, tool: r.tool, ok: r.ok, code: r.code, ms: r.ms, attempts: r.attempts })),
+        ],
       },
       null,
       2,
     ) + '\n',
   );
   const failed = results.filter((r) => !r.ok);
-  const skipped = o.tools.filter((t) => !jobs.some((j) => j.tool === t.name)).map((t) => t.name);
+  const notRun = o.tools.filter((t) => !jobs.some((j) => j.tool === t.name)).map((t) => t.name);
   const errors = [
+    ...(banner ? [banner] : []),
     ...failed.map(
       (r) =>
         `Tool job ${r.id} failed after ${r.attempts} attempt(s)${r.timedOut ? ' (timed out)' : ''}; its checks are missing from this report (log: logs/${r.id}.log).`,
     ),
-    ...skipped.map((n) => `Tool ${n} was not run (it needs at least ${toolByName(n).minUrls || 1} pages).`),
+    ...notRun.map((n) => `Tool ${n} was not run (it needs at least ${toolByName(n).minUrls || 1} pages).`),
   ];
   const doc = buildDocument(o.out, { run: runMeta, journeys: o.journeys, errors });
   const written = await writeAllReports(doc, o.out, { formats: o.formats, platform: o.platform, paper: o.paper });
-  if (!o.quiet)
+  writeEvidenceRecord(o.out, {
+    doc,
+    command: 'ada-audit',
+    jobs: jobs.map((j) => {
+      const r = results.find((x) => x.id === j.id);
+      return {
+        tool: j.tool,
+        ok: kept.includes(j) || !!r?.ok,
+        code: r?.code ?? 0,
+        url: (j.args[j.args.indexOf('--urls') + 1] || '').split(',')[0],
+        logFile: j.logFile,
+        engine: 'chromium',
+        evidence: j.logFile,
+      };
+    }),
+  });
+  if (!o.quiet) {
+    if (banner) log(banner);
     log(
       `done in ${((Date.now() - t0) / 1000).toFixed(1)}s: ${doc.summary.failures} candidate failure(s) (${doc.summary.byPlan['fix-now']} fix now), ${doc.summary.total - doc.summary.failures} other item(s)\n${Object.values(
         written,
@@ -317,6 +421,7 @@ export async function run(o, log = console.error) {
         .map((f) => '  ' + f)
         .join('\n')}`,
     );
+  }
   return { doc, written, failed, exitCode: failed.length ? EXIT.RUNTIME : gate(doc, o.failOn) };
 }
 

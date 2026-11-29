@@ -103,6 +103,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
   const rows = score(doc);
   const md = renderBench(rows, doc);
+  const mi = args.indexOf('--min-recall');
+  if (mi >= 0) {
+    const min = Number(args[mi + 1]);
+    const got = rows['scripted suite without real SR'];
+    if (!got || !(got.recall + 1e-9 >= min)) {
+      console.error(`bench-bad: scripted recall ${got ? got.recall : 'n/a'} is below ${min}`);
+      process.exit(1);
+    }
+  }
   const oi = args.indexOf('--out');
   if (oi >= 0) fs.writeFileSync(args[oi + 1], md);
   process.stdout.write(args.includes('--json') ? JSON.stringify(rows, null, 2) + '\n' : md);

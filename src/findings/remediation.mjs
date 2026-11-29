@@ -353,6 +353,27 @@ export const REMEDIES = {
     },
     verify: 'Measure with a contrast checker on the rendered pixels (not just CSS): 4.5:1 or better; re-run axe color-contrast.',
   },
+  'label-in-name': {
+    title: 'Visible label is not in the accessible name',
+    who: 'Speech-input users say the words they see and nothing happens, because the control has a different name.',
+    rung: 2,
+    effort: 'low',
+    steps: [
+      'Make the accessible name start with the visible text (or contain it). Do not replace a visible label with a different aria-label.',
+      'Keep extra words (such as "1 item") after the visible words.',
+    ],
+    before: '<button aria-label="Go">Search</button>',
+    after: '<button aria-label="Search the site">Search</button>',
+    verify: 'In the accessibility tree, the name contains the visible label. Re-run ax-tree.',
+  },
+  sampling: {
+    title: 'Sample is too small for cross-page checks',
+    who: 'Titles, navigation and component names can only be compared across pages. A one-page sample cannot show those barriers.',
+    rung: 5,
+    effort: 'low',
+    steps: ['Add at least three pages of the same template, including each step of a key journey, and run the audit again.'],
+    verify: 'sample-compare runs and the "fewer than 3 pages" note is gone.',
+  },
   'non-text-contrast': {
     title: 'Icons, borders or focus rings too faint',
     who: 'Low-vision users cannot find form fields, icon buttons or the focus indicator.',

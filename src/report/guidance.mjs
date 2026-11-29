@@ -13,6 +13,9 @@ const TOOL_METHOD = {
   'context-change': () => 'context-change tests (focus and input)',
   'sample-compare': () => 'cross-page consistency checks',
   'bypass-order': () => 'skip-link and reading-order checks',
+  'keyboard-journey': () => 'a scripted keyboard journey (Tab, Shift+Tab, Enter, Space, Esc, arrows)',
+  'ax-tree': () => 'the Chromium accessibility tree (not a screen reader)',
+  'contrast-pixels': () => 'pixel-sampled text and non-text contrast',
   journeys: () => 'simulated persona journeys (scripted models, not real users)',
   'real-sr': (v) =>
     `real screen readers (${v.realScreenReaders || 'NVDA/VoiceOver'}) driven by Guidepup ${v.guidepup || ''}`.replace(/ $/, ''),
@@ -48,6 +51,24 @@ const PLAIN_SEV = {
   moderate: 'is an annoyance with a workaround',
   minor: 'is polish',
 };
+/** High litigation-priority failures, counted by barrier title. A triage aid, not legal advice. */
+export function citedBarriers(doc) {
+  const rows = new Map();
+  for (const f of doc.findings || []) {
+    if (f.kind !== 'failure' || f.litigationPriority !== 'high') continue;
+    const key = f.remediation?.concept || f.title;
+    if (!rows.has(key))
+      rows.set(key, {
+        title: f.remediation?.summary || f.title,
+        sc: (f.wcag || []).map((w) => w.sc).join(', '),
+        count: 0,
+        verify: f.remediation?.verify || '',
+      });
+    rows.get(key).count += f.occurrences || 1;
+  }
+  return [...rows.values()].sort((a, b) => b.count - a.count || a.title.localeCompare(b.title));
+}
+
 export function executiveSummary(doc) {
   const f = doc.findings.filter((x) => x.kind === 'failure');
   const top = f.slice(0, 5);
